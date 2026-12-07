@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SukiDesk AI v0.7 — Sales & Inventory</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#176b4d;--green2:#e8f4ee;--ink:#17231d;--muted:#64736b;--line:#dce5df;--bg:#f5f8f6;--red:#a52c2c;--amber:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:#123f30;color:#fff;padding:20px max(18px,calc((100% - 1120px)/2));}
+header h1{margin:0;font-size:23px}header p{margin:4px 0 0;color:#d5e8dd}
+main{max-width:1120px;margin:22px auto;padding:0 16px 40px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #163d2a0a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-weight:600;font-size:13px;margin:0 0 5px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd8d0;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+button{border:0;border-radius:8px;padding:10px 15px;background:var(--green);color:white;font-weight:650;font:inherit;cursor:pointer}
+button.secondary{background:#edf3ef;color:#174a37;border:1px solid #d4e2d9}
+button.danger{background:#fff0f0;color:#9a2929;border:1px solid #f0cccc}
+button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{color:var(--muted);font-size:13px}.status{padding:10px 12px;border-radius:8px;margin-top:10px;background:#f0f4f1;white-space:pre-wrap}
+.status.ok{background:#e8f4ee;color:#145b3f}.status.err{background:#fff0f0;color:#982929}
+.hidden{display:none!important}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.metric{border:1px solid var(--line);border-radius:10px;padding:12px}.metric strong{display:block;font-size:24px}.metric span{font-size:12px;color:var(--muted)}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:650;background:#f8faf8}
+.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:12px;font-weight:650;background:#edf3ef;color:#24553f}.pill.low{background:#fff5df;color:#805500}.pill.out{background:#ffeaea;color:#992c2c}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tabs button.active{background:#123f30;color:#fff}
+.section{display:none}.section.active{display:block}
+.op-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.op-tabs button.active{background:#123f30;color:#fff}
+.op-section{display:none}.op-section.active{display:block}
+.badge{display:inline-block;padding:3px 8px;border-radius:99px;background:#edf3ef;font-size:12px;font-weight:650}.badge.pending{background:#fff5df;color:#805500}.badge.completed{background:#e8f4ee;color:#145b3f}.badge.cancelled,.badge.rejected{background:#ffeaea;color:#992c2c}
+.cartline{display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:end;margin:8px 0}
+@media(max-width:700px){.cartline{grid-template-columns:1fr 90px auto}}
+.note{border-left:3px solid #d69b2c;padding:9px 12px;background:#fff9eb;color:#624713;font-size:13px;margin-top:10px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:16px}main{margin-top:14px}}
+</style>
+</head>
+<body>
+<header><h1>SukiDesk AI <span style="font-weight:400">v0.7</span></h1><p>Counter Sales · Orders · Stock Approvals · Returns · Inventory</p></header>
+<main>
+<section class="panel" id="connectionPanel">
+<h2>1. Supabase connection</h2>
+<div class="grid">
+ <div><label for="projectUrl">Project URL</label><input id="projectUrl" value="https://xxykzpvtxdnobipmfxdp.supabase.co" placeholder="https://your-project.supabase.co"></div>
+ <div><label for="publishableKey">Publishable Key</label><input id="publishableKey" type="password" autocomplete="off" placeholder="sb_publishable_..."></div>
+</div>
+<div class="actions"><button id="connectBtn">Save and test connection</button></div>
+<div id="connectionStatus" class="status">Enter your Supabase publishable key, then test the connection.</div>
+<p class="muted">Use only your Supabase publishable key (starts with sb_publishable_). Never enter a service_role key or secret key.</p>
+</section>
+
+<section class="panel hidden" id="authPanel">
+<h2>2. Account and business access</h2>
+<div id="signedInLine" class="muted"></div>
+<div id="loginArea">
+ <div class="grid">
+  <div><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+  <div><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
+ </div>
+ <div class="actions"><button id="signInBtn">Sign in</button></div>
+</div>
+<div id="businessArea" class="hidden">
+ <label for="businessSelect">Select business</label><select id="businessSelect"></select>
+ <div id="roleLine" class="muted" style="margin-top:7px"></div>
+ <div class="actions"><button id="loadInventoryBtn">Load this business inventory</button><button class="secondary" id="signOutBtn">Sign out</button></div>
+</div>
+<div id="authStatus" class="status"></div>
+</section>
+
+<section class="panel hidden" id="inventoryPanel">
+<h2>3. Product inventory</h2>
+<div class="muted" id="businessHeading"></div>
+<div class="cards">
+ <div class="metric"><strong id="activeCount">0</strong><span>Active products</span></div>
+ <div class="metric"><strong id="lowCount">0</strong><span>Low stock</span></div>
+ <div class="metric"><strong id="outCount">0</strong><span>Out of stock</span></div>
+ <div class="metric"><strong id="totalCount">0</strong><span>Total products</span></div>
+</div>
+<div class="actions"><button class="secondary" id="refreshBtn">Refresh products</button></div>
+<div id="inventoryStatus" class="status"></div>
+<div class="tablewrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Low-stock level</th><th>Unit</th><th>Status</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div>
+</section>
+
+<section class="panel hidden" id="managementPanel">
+<h2>4. Inventory management</h2>
+<div id="roleNotice" class="note"></div>
+<div class="tabs">
+ <button class="active" data-tab="addSection">Add product</button>
+ <button data-tab="editSection">Edit product</button>
+ <button data-tab="restockSection">Restock</button>
+ <button data-tab="adjustSection">Stock adjustment</button>
+ <button data-tab="historySection">Stock history</button>
+</div>
+<div id="addSection" class="section active">
+ <h3>Add a new product</h3>
+ <div class="grid">
+  <div><label>Product name</label><input id="newName" maxlength="120" placeholder="e.g. Iced Coffee"></div>
+  <div><label>Selling price (₱)</label><input id="newPrice" type="number" min="0" step="0.01" placeholder="35.00"></div>
+  <div><label>Initial stock</label><input id="newStock" type="number" min="0" step="1" value="0"></div>
+  <div><label>Minimum stock alert</label><input id="newMinimum" type="number" min="0" step="1" value="0"></div>
+  <div><label>Unit</label><input id="newUnit" maxlength="30" value="piece" placeholder="piece, cup, bottle"></div>
+ </div>
+ <div class="actions"><button id="addProductBtn">Add product</button></div>
+ <div id="addStatus" class="status"></div>
+</div>
+<div id="editSection" class="section">
+ <h3>Edit product details</h3>
+ <label>Select product</label><select id="editProduct"></select>
+ <div class="grid" style="margin-top:10px">
+  <div><label>Product name</label><input id="editName" maxlength="120"></div>
+  <div><label>Selling price (₱)</label><input id="editPrice" type="number" min="0" step="0.01"></div>
+  <div><label>Minimum stock alert</label><input id="editMinimum" type="number" min="0" step="1"></div>
+  <div><label>Unit</label><input id="editUnit" maxlength="30"></div>
+ </div>
+ <div class="actions"><button id="saveEditBtn">Save product details</button></div>
+ <div class="muted">Editing product details does not change stock quantity.</div>
+ <div id="editStatus" class="status"></div>
+</div>
+<div id="restockSection" class="section">
+ <h3>Record incoming stock</h3>
+ <label>Select product</label><select id="restockProduct"></select>
+ <div class="grid" style="margin-top:10px">
+  <div><label>Quantity to add</label><input id="restockQty" type="number" min="1" step="1" placeholder="e.g. 20"></div>
+  <div><label>Notes (optional)</label><input id="restockNotes" maxlength="500" placeholder="Supplier delivery, purchase date..."></div>
+ </div>
+ <div class="actions"><button id="restockBtn">Record restock</button></div>
+ <div id="restockStatus" class="status"></div>
+</div>
+<div id="adjustSection" class="section">
+ <h3>Correct stock quantity</h3>
+ <label>Select product</label><select id="adjustProduct"></select>
+ <div class="grid" style="margin-top:10px">
+  <div><label>Quantity change (+ or -)</label><input id="adjustQty" type="number" step="1" placeholder="e.g. -3 or 5"></div>
+  <div><label>Reason (required)</label><input id="adjustReason" maxlength="500" placeholder="e.g. Physical stock count correction"></div>
+ </div>
+ <div class="note">Use a negative number to reduce stock and a positive number to increase stock. Zero is not allowed.</div>
+ <div class="actions"><button id="adjustBtn">Save stock adjustment</button></div>
+ <div id="adjustStatus" class="status"></div>
+</div>
+<div id="historySection" class="section">
+ <h3>Stock movement history</h3>
+ <div class="actions"><button class="secondary" id="historyBtn">Refresh stock history</button></div>
+ <div id="historyStatus" class="status"></div>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Product</th><th>Movement</th><th>Change</th><th>Previous</th><th>New stock</th><th>Notes</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+</div>
+</section>
+<section class="panel hidden" id="operationsPanel">
+<h2>5. Sales and order operations</h2>
+<div class="op-tabs">
+ <button class="active" data-op-tab="posSection">Counter sale</button>
+ <button data-op-tab="ordersSection">Orders</button>
+ <button data-op-tab="approvalsSection">Stock approvals</button>
+ <button data-op-tab="returnsSection">Returns</button>
+</div>
+<div id="posSection" class="op-section active">
+ <h3>Record a customer order</h3>
+ <div class="grid">
+  <div><label>Product</label><select id="posProduct"></select></div>
+  <div><label>Quantity</label><input id="posQty" type="number" min="1" step="1" value="1"></div>
+ </div>
+ <div class="actions"><button id="addCartBtn">Add to order</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Line total</th><th></th></tr></thead><tbody id="cartRows"></tbody></table></div>
+ <div style="text-align:right;font-size:18px;font-weight:700;margin-top:10px">Order total: <span id="cartTotal">₱0.00</span></div>
+ <label style="margin-top:12px">Reason (required only if stock is insufficient)</label>
+ <textarea id="posOverrideReason" placeholder="Explain why this order should proceed despite insufficient stock"></textarea>
+ <div class="note">Orders with enough stock are completed and deducted immediately. Orders with insufficient stock stay pending until a manager or owner reviews the request. A cashier cannot approve their own request.</div>
+ <div class="actions"><button id="submitOrderBtn">Submit order</button><button class="secondary" id="clearCartBtn">Clear order</button></div>
+ <div id="posStatus" class="status"></div>
+</div>
+<div id="ordersSection" class="op-section">
+ <h3>Recent business orders</h3>
+ <div class="actions"><button class="secondary" id="refreshOrdersBtn">Refresh orders</button></div>
+ <div id="ordersStatus" class="status"></div>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Order ID</th><th>Cashier</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody id="ordersRows"></tbody></table></div>
+</div>
+<div id="approvalsSection" class="op-section">
+ <h3>Pending stock-override requests</h3>
+ <div class="note">Only active owners and managers can approve or reject. The requester cannot approve their own request. Approval deducts stock only when all required requests for the order are approved.</div>
+ <div class="actions"><button class="secondary" id="refreshApprovalsBtn">Refresh requests</button></div>
+ <div id="approvalsStatus" class="status"></div>
+ <div class="tablewrap"><table><thead><tr><th>Submitted</th><th>Product</th><th>Qty requested</th><th>Available at request</th><th>Reason</th><th>Requester</th><th>Action</th></tr></thead><tbody id="approvalRows"></tbody></table></div>
+</div>
+<div id="returnsSection" class="op-section">
+ <h3>Authorize a product return</h3>
+ <div class="note">Returns are restricted to active owners and managers. Only completed orders can be returned. Returned quantities cannot exceed the original purchased quantity.</div>
+ <label>Completed order item</label><select id="returnItem"></select>
+ <div class="grid" style="margin-top:10px">
+  <div><label>Quantity to return</label><input id="returnQty" type="number" min="1" step="1" value="1"></div>
+  <div><label>Reason (required)</label><input id="returnReason" maxlength="500" placeholder="e.g. Customer returned unopened item"></div>
+ </div>
+ <div class="actions"><button id="processReturnBtn">Authorize return and restore stock</button><button class="secondary" id="refreshReturnItemsBtn">Refresh returnable items</button></div>
+ <div id="returnsStatus" class="status"></div>
+</div>
+</section>
+<p class="muted" style="text-align:center">SukiDesk AI v0.7 · Development build · Test thoroughly before production deployment.</p>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let supabaseClient = null, currentUser = null, memberships = [], selectedBusinessId = null, selectedRole = null, products = [];
+ const URL_KEY='sukidesk_supabase_url_v1', PUB_KEY='sukidesk_supabase_publishable_v1';
+ const fmt = n => '₱' + Number(n||0).toFixed(2);
+ const status = (id,msg,type='') => { const el=$(id); el.textContent=msg; el.className='status'+(type?' '+type:''); };
+ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const isManager = () => selectedRole==='owner'||selectedRole==='manager';
+ const rpc = async (name,args) => { const {data,error}=await supabaseClient.rpc(name,args); if(error) throw error; return data; };
+
+ $('projectUrl').value=localStorage.getItem(URL_KEY)||$('projectUrl').value;
+ $('publishableKey').value=localStorage.getItem(PUB_KEY)||'';
+ $('connectBtn').onclick=async()=>{
+   const url=$('projectUrl').value.trim(), key=$('publishableKey').value.trim();
+   if(!url||!key){status('connectionStatus','Enter both the Project URL and Publishable Key.','err');return;}
+   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){status('connectionStatus','Please enter the Supabase project base URL, for example https://your-project.supabase.co','err');return;}
+   try{
+     localStorage.setItem(URL_KEY,url);localStorage.setItem(PUB_KEY,key);
+     supabaseClient=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+     const {error}=await supabaseClient.auth.getSession();if(error)throw error;
+     status('connectionStatus','Connection successful. Supabase client initialized.','ok');
+     $('authPanel').classList.remove('hidden');
+     const {data:{session}}=await supabaseClient.auth.getSession();
+     if(session) await onSignedIn(session.user);
+   }catch(e){status('connectionStatus','Connection failed: '+e.message,'err');}
+ };
+ async function onSignedIn(user){
+   currentUser=user;$('signedInLine').textContent='Signed in as '+user.email+' · User ID: '+user.id;
+   $('loginArea').classList.add('hidden');$('businessArea').classList.remove('hidden');
+   status('authStatus','Signed in successfully. Loading business access…');
+   await loadMemberships();
+ }
+ async function loadMemberships(){
+   try{
+     const {data,error}=await supabaseClient.from('business_members').select('business_id,role,is_active').eq('user_id',currentUser.id).eq('is_active',true);
+     if(error)throw error;
+     memberships=data||[];
+     if(!memberships.length){status('authStatus','No active business memberships found.','err');return;}
+     const ids=memberships.map(m=>m.business_id);
+     const {data:biz,error:be}=await supabaseClient.from('businesses').select('id,name').in('id',ids);
+     if(be)throw be;
+     const joined=memberships.map(m=>({...m,business:(biz||[]).find(b=>b.id===m.business_id)})).filter(m=>m.business);
+     $('businessSelect').innerHTML=joined.map(m=>`<option value="${esc(m.business_id)}" data-role="${esc(m.role)}">${esc(m.business.name)} · Role: ${esc(m.role)}</option>`).join('');
+     $('authStatus').textContent=joined.length+' business access record(s) loaded.';
+     $('businessSelect').onchange=()=>setBusinessFromSelect(joined);
+     setBusinessFromSelect(joined);
+   }catch(e){status('authStatus','Could not load business access: '+e.message,'err');}
+ }
+ function setBusinessFromSelect(joined){
+   const id=$('businessSelect').value,m=joined.find(x=>x.business_id===id);
+   selectedBusinessId=id;selectedRole=m?.role||null;
+   $('roleLine').textContent='Selected role: '+selectedRole+' · Business ID: '+id;
+ }
+ $('signInBtn').onclick=async()=>{
+   try{const {data,error}=await supabaseClient.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await onSignedIn(data.user);}
+   catch(e){status('authStatus','Sign-in failed: '+e.message,'err');}
+ };
+ $('signOutBtn').onclick=async()=>{await supabaseClient.auth.signOut();currentUser=null;memberships=[];products=[];$('businessArea').classList.add('hidden');$('loginArea').classList.remove('hidden');$('inventoryPanel').classList.add('hidden');$('managementPanel').classList.add('hidden');status('authStatus','Signed out.');};
+ $('loadInventoryBtn').onclick=loadInventory;
+ $('refreshBtn').onclick=loadInventory;
+ async function loadInventory(){
+   try{
+     setBusinessFromSelect(memberships.map(m=>({...m})));
+     const {data,error}=await supabaseClient.from('products').select('id,name,selling_price,stock_qty,minimum_stock,unit,is_active,created_at,updated_at').eq('business_id',selectedBusinessId).order('name',{ascending:true});
+     if(error)throw error;products=data||[];
+     const active=products.filter(p=>p.is_active),out=active.filter(p=>p.stock_qty<=0),low=active.filter(p=>p.stock_qty>0&&p.stock_qty<=p.minimum_stock);
+     $('activeCount').textContent=active.length;$('lowCount').textContent=low.length;$('outCount').textContent=out.length;$('totalCount').textContent=products.length;
+     const selectedName=$('businessSelect').selectedOptions[0]?.textContent||'Selected business';
+     $('businessHeading').textContent=selectedName+' · '+selectedBusinessId;
+     $('productRows').innerHTML=products.map(p=>{
+       let state=!p.is_active?'Inactive':p.stock_qty<=0?'Out of stock':p.stock_qty<=p.minimum_stock?'Low stock':'In stock';
+       let cls=!p.is_active?'':p.stock_qty<=0?'out':p.stock_qty<=p.minimum_stock?'low':'';
+       return `<tr><td><strong>${esc(p.name)}</strong></td><td>${fmt(p.selling_price)}</td><td>${p.stock_qty}</td><td>${p.minimum_stock}</td><td>${esc(p.unit)}</td><td><span class="pill ${cls}">${state}</span></td><td>${isManager()?`<button class="secondary" data-edit="${esc(p.id)}">Edit</button>`:'—'}</td></tr>`;
+     }).join('')||'<tr><td colspan="7">No products found.</td></tr>';
+     document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{selectProduct('editProduct',b.dataset.edit);fillEdit();switchTab('editSection');});
+     populateProductSelectors();
+     $('inventoryPanel').classList.remove('hidden');
+     if(isManager()){$('managementPanel').classList.remove('hidden');$('roleNotice').textContent='Management access enabled for your '+selectedRole+' role.';}
+     else{$('managementPanel').classList.add('hidden');}
+     status('inventoryStatus','Success: '+products.length+' product record(s) loaded from Supabase. Read-only inventory retrieval completed.','ok');
+   }catch(e){status('inventoryStatus','Could not load inventory: '+e.message,'err');}
+ }
+ function populateProductSelectors(){
+   const opts=products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · Stock: ${p.stock_qty}</option>`).join('');
+   ['editProduct','restockProduct','adjustProduct'].forEach(id=>$(id).innerHTML=opts||'<option value="">No products</option>');
+   fillEdit();
+ }
+ function selectProduct(id,value){$(id).value=value;}
+ function fillEdit(){
+   const p=products.find(x=>x.id===$('editProduct').value);if(!p)return;
+   $('editName').value=p.name;$('editPrice').value=p.selling_price;$('editMinimum').value=p.minimum_stock;$('editUnit').value=p.unit;
+ }
+ $('editProduct').onchange=fillEdit;
+ function switchTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));}
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+ function requireManager(){if(!supabaseClient||!currentUser)throw new Error('Please sign in first.');if(!isManager())throw new Error('Only an active owner or manager can manage inventory.');}
+ $('addProductBtn').onclick=async()=>{
+   try{requireManager();const name=$('newName').value.trim(),price=$('newPrice').value,stock=$('newStock').value,minimum=$('newMinimum').value,unit=$('newUnit').value.trim();
+     if(!name||price===''||stock===''||minimum==='')throw new Error('Complete all required fields.');
+     const id=await rpc('add_sukidesk_product',{_business_id:selectedBusinessId,_name:name,_selling_price:Number(price),_initial_stock:Number(stock),_minimum_stock:Number(minimum),_unit:unit||'piece'});
+     status('addStatus','Product created successfully. Product ID: '+id,'ok');$('newName').value='';$('newPrice').value='';$('newStock').value='0';$('newMinimum').value='0';await loadInventory();
+   }catch(e){status('addStatus','Could not add product: '+e.message,'err');}
+ };
+ $('saveEditBtn').onclick=async()=>{
+   try{requireManager();const id=$('editProduct').value;if(!id)throw new Error('Select a product.');
+     const p=products.find(x=>x.id===id);
+     await rpc('update_sukidesk_product',{_product_id:id,_name:$('editName').value.trim(),_selling_price:Number($('editPrice').value),_minimum_stock:Number($('editMinimum').value),_unit:$('editUnit').value.trim()});
+     status('editStatus','Product details updated successfully. Stock quantity was not changed.','ok');await loadInventory();$('editProduct').value=id;fillEdit();
+   }catch(e){status('editStatus','Could not update product: '+e.message,'err');}
+ };
+ $('restockBtn').onclick=async()=>{
+   try{requireManager();const id=$('restockProduct').value,qty=Number($('restockQty').value);if(!id)throw new Error('Select a product.');if(!Number.isSafeInteger(qty)||qty<=0)throw new Error('Enter a whole-number quantity greater than zero.');
+     const movement=await rpc('restock_sukidesk_product',{_product_id:id,_quantity:qty,_notes:$('restockNotes').value.trim()||null});
+     status('restockStatus','Restock recorded successfully. Movement ID: '+movement,'ok');$('restockQty').value='';$('restockNotes').value='';await loadInventory();
+   }catch(e){status('restockStatus','Could not record restock: '+e.message,'err');}
+ };
+ $('adjustBtn').onclick=async()=>{
+   try{requireManager();const id=$('adjustProduct').value,qty=Number($('adjustQty').value),reason=$('adjustReason').value.trim();if(!id)throw new Error('Select a product.');if(!Number.isSafeInteger(qty)||qty===0)throw new Error('Enter a non-zero whole-number adjustment.');if(!reason)throw new Error('Enter a reason for the adjustment.');
+     const movement=await rpc('adjust_sukidesk_stock',{_product_id:id,_quantity_change:qty,_reason:reason});
+     status('adjustStatus','Stock adjustment recorded successfully. Movement ID: '+movement,'ok');$('adjustQty').value='';$('adjustReason').value='';await loadInventory();
+   }catch(e){status('adjustStatus','Could not adjust stock: '+e.message,'err');}
+ };
+ $('historyBtn').onclick=loadHistory;
+ async function loadHistory(){
+   try{if(!currentUser)throw new Error('Please sign in first.');
+     const {data,error}=await supabaseClient.from('stock_movements').select('id,product_id,movement_type,quantity_change,previous_qty,new_qty,actor_id,order_id,notes,created_at').eq('business_id',selectedBusinessId).order('created_at',{ascending:false}).limit(100);
+     if(error)throw error;
+     const names=Object.fromEntries(products.map(p=>[p.id,p.name]));
+     $('historyRows').innerHTML=(data||[]).map(m=>`<tr><td>${new Date(m.created_at).toLocaleString()}</td><td>${esc(names[m.product_id]||m.product_id)}</td><td>${esc(m.movement_type)}</td><td>${m.quantity_change>0?'+':''}${m.quantity_change}</td><td>${m.previous_qty}</td><td>${m.new_qty}</td><td>${esc(m.notes||'')}</td></tr>`).join('')||'<tr><td colspan="7">No stock movements found.</td></tr>';
+     status('historyStatus','Loaded '+(data||[]).length+' stock movement record(s). Showing latest 100.','ok');
+   }catch(e){status('historyStatus','Could not load stock history: '+e.message,'err');}
+ }
+
+ // Sales, order review, cancellation, and returns (v0.7)
+ let cart=[];
+ const uuid=()=>crypto.randomUUID();
+ const money=n=>'₱'+Number(n||0).toFixed(2);
+ function switchOpTab(id){document.querySelectorAll('.op-section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.op-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.opTab===id));if(id==='ordersSection')loadOrders();if(id==='approvalsSection')loadApprovals();if(id==='returnsSection')loadReturnItems();}
+ document.querySelectorAll('.op-tabs button').forEach(b=>b.onclick=()=>switchOpTab(b.dataset.opTab));
+ function refreshPosProducts(){const active=products.filter(p=>p.is_active);$('posProduct').innerHTML=active.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${money(p.selling_price)} · Stock ${p.stock_qty}</option>`).join('')||'<option value="">No active products</option>';}
+ function renderCart(){const rows=$('cartRows');rows.innerHTML=cart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.quantity}</td><td>${money(x.price)}</td><td>${money(x.price*x.quantity)}</td><td><button class="danger" data-cart-remove="${i}">Remove</button></td></tr>`).join('')||'<tr><td colspan="5">No items added yet.</td></tr>';rows.querySelectorAll('[data-cart-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.cartRemove),1);renderCart();});$('cartTotal').textContent=money(cart.reduce((a,x)=>a+x.price*x.quantity,0));}
+ $('addCartBtn').onclick=()=>{try{const p=products.find(x=>x.id===$('posProduct').value),q=Number($('posQty').value);if(!p)throw new Error('Select an active product.');if(!Number.isSafeInteger(q)||q<1)throw new Error('Enter a whole-number quantity greater than zero.');const found=cart.find(x=>x.product_id===p.id);if(found)found.quantity+=q;else cart.push({product_id:p.id,name:p.name,price:Number(p.selling_price),quantity:q});renderCart();status('posStatus','Item added to the order.');}catch(e){status('posStatus',e.message,'err');}};
+ $('clearCartBtn').onclick=()=>{cart=[];renderCart();status('posStatus','Order cleared.');};
+ $('submitOrderBtn').onclick=async()=>{try{if(!currentUser||!selectedBusinessId)throw new Error('Sign in and select a business first.');if(!cart.length)throw new Error('Add at least one product.');const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity}));const orderId=await rpc('create_sukidesk_order',{_business_id:selectedBusinessId,_items:items,_override_reason:$('posOverrideReason').value.trim()||null,_idempotency_key:uuid()});cart=[];renderCart();$('posOverrideReason').value='';await loadInventory();status('posStatus','Order submitted. Order ID: '+orderId+'. Refresh Orders to see whether it completed immediately or is awaiting stock approval.','ok');await loadOrders();}catch(e){status('posStatus','Could not submit order: '+e.message,'err');}};
+ $('refreshOrdersBtn').onclick=loadOrders;
+ async function loadOrders(){try{if(!selectedBusinessId)throw new Error('Select a business first.');const {data,error}=await supabaseClient.from('orders').select('id,business_id,cashier_id,status,total_amount,created_at,order_items(id,product_id,quantity,unit_price,line_total)').eq('business_id',selectedBusinessId).order('created_at',{ascending:false}).limit(100);if(error)throw error;const users=[...new Set((data||[]).map(o=>o.cashier_id).filter(Boolean))];let labels={};if(users.length){const {data:members,error:me}=await supabaseClient.from('business_members').select('user_id,role').eq('business_id',selectedBusinessId).in('user_id',users);if(!me)for(const m of (members||[]))labels[m.user_id]=m.role;}
+ $('ordersRows').innerHTML=(data||[]).map(o=>{const canCancel=o.status==='pending'&&(isManager()||o.cashier_id===currentUser.id);const n=(o.order_items||[]).reduce((a,x)=>a+x.quantity,0);return `<tr><td>${new Date(o.created_at).toLocaleString()}</td><td title="${esc(o.id)}">${esc(o.id.slice(0,8))}…</td><td>${esc(labels[o.cashier_id]||o.cashier_id.slice(0,8))}</td><td>${n}</td><td>${money(o.total_amount)}</td><td><span class="badge ${esc(o.status)}">${esc(o.status)}</span></td><td>${canCancel?`<button class="danger" data-cancel-order="${esc(o.id)}">Cancel</button>`:'—'}</td></tr>`;}).join('')||'<tr><td colspan="7">No orders found.</td></tr>';
+ $('ordersRows').querySelectorAll('[data-cancel-order]').forEach(b=>b.onclick=async()=>{if(!confirm('Cancel this pending order? Any related pending or approved stock override will also be cancelled.'))return;try{await rpc('cancel_sukidesk_order',{_order_id:b.dataset.cancelOrder,_reason:'Cancelled from SukiDesk AI order screen'});status('ordersStatus','Order cancelled. Related override approvals have been invalidated.','ok');await loadOrders();await loadApprovals();await loadInventory();}catch(e){status('ordersStatus','Could not cancel order: '+e.message,'err');}});
+ status('ordersStatus','Loaded '+(data||[]).length+' recent order(s).','ok');}catch(e){status('ordersStatus','Could not load orders: '+e.message,'err');}}
+ $('refreshApprovalsBtn').onclick=loadApprovals;
+ async function loadApprovals(){try{if(!isManager())throw new Error('Only active owners and managers can review requests.');const {data,error}=await supabaseClient.from('stock_override_requests').select('id,order_id,order_item_id,product_id,requested_by,requested_quantity,available_qty_at_request,reason,created_at,status').eq('business_id',selectedBusinessId).eq('status','pending').order('created_at',{ascending:true});if(error)throw error;const ids=[...new Set((data||[]).map(x=>x.product_id))];let pnames={};if(ids.length){const {data:ps,error:pe}=await supabaseClient.from('products').select('id,name').in('id',ids);if(pe)throw pe;for(const p of ps||[])pnames[p.id]=p.name;}
+ $('approvalRows').innerHTML=(data||[]).map(r=>`<tr><td>${new Date(r.created_at).toLocaleString()}</td><td>${esc(pnames[r.product_id]||r.product_id.slice(0,8))}</td><td>${r.requested_quantity}</td><td>${r.available_qty_at_request}</td><td>${esc(r.reason)}</td><td>${esc(r.requested_by.slice(0,8))}…</td><td><button data-review="approved" data-id="${esc(r.id)}">Approve</button> <button class="danger" data-review="rejected" data-id="${esc(r.id)}">Reject</button></td></tr>`).join('')||'<tr><td colspan="7">No pending requests.</td></tr>';
+ $('approvalRows').querySelectorAll('[data-review]').forEach(b=>b.onclick=async()=>{const decision=b.dataset.review;if(!confirm((decision==='approved'?'Approve':'Reject')+' this stock override request?'))return;try{await rpc('review_sukidesk_override',{_request_id:b.dataset.id,_decision:decision,_notes:'Reviewed in SukiDesk AI'});status('approvalsStatus','Request '+decision+'. If all required requests for its order are approved, stock is deducted and the order is completed.','ok');await loadApprovals();await loadOrders();await loadInventory();}catch(e){status('approvalsStatus','Could not review request: '+e.message,'err');}});
+ status('approvalsStatus','Loaded '+(data||[]).length+' pending request(s).','ok');}catch(e){status('approvalsStatus','Could not load requests: '+e.message,'err');}}
+ $('refreshReturnItemsBtn').onclick=loadReturnItems;
+ async function loadReturnItems(){try{if(!isManager())throw new Error('Only active owners and managers can authorize returns.');const {data,error}=await supabaseClient.from('order_items').select('id,order_id,product_id,quantity,unit_price,orders!inner(status,business_id)').eq('orders.business_id',selectedBusinessId).eq('orders.status','completed');if(error)throw error;const {data:returns,error:re}=await supabaseClient.from('stock_returns').select('order_item_id,quantity').eq('business_id',selectedBusinessId);if(re)throw re;const returned={};for(const r of returns||[])returned[r.order_item_id]=(returned[r.order_item_id]||0)+r.quantity;const pids=[...new Set((data||[]).map(x=>x.product_id))];let pnames={};if(pids.length){const {data:ps,error:pe}=await supabaseClient.from('products').select('id,name').in('id',pids);if(pe)throw pe;for(const p of ps||[])pnames[p.id]=p.name;}
+ const eligible=(data||[]).map(x=>({...x,remaining:x.quantity-(returned[x.id]||0)})).filter(x=>x.remaining>0);$('returnItem').innerHTML=eligible.map(x=>`<option value="${esc(x.id)}">${esc(pnames[x.product_id]||x.product_id.slice(0,8))} · Order ${esc(x.order_id.slice(0,8))} · Returnable ${x.remaining}</option>`).join('')||'<option value="">No returnable items</option>';status('returnsStatus','Found '+eligible.length+' returnable order item(s).','ok');}catch(e){status('returnsStatus','Could not load returnable items: '+e.message,'err');}}
+ $('processReturnBtn').onclick=async()=>{try{if(!isManager())throw new Error('Only active owners and managers can authorize returns.');const itemId=$('returnItem').value,q=Number($('returnQty').value),reason=$('returnReason').value.trim();if(!itemId)throw new Error('Select a returnable order item.');if(!Number.isSafeInteger(q)||q<1)throw new Error('Enter a whole-number quantity greater than zero.');if(!reason)throw new Error('Enter a return reason.');const returnId=await rpc('process_sukidesk_return',{_order_item_id:itemId,_quantity:q,_reason:reason,_idempotency_key:uuid()});$('returnReason').value='';$('returnQty').value='1';status('returnsStatus','Return recorded and stock restored. Return ID: '+returnId,'ok');await loadReturnItems();await loadInventory();}catch(e){status('returnsStatus','Could not process return: '+e.message,'err');}};
+ const originalLoadInventory=loadInventory;
+ loadInventory=async function(){await originalLoadInventory();if(products.length||selectedBusinessId){refreshPosProducts();$('operationsPanel').classList.remove('hidden');if(isManager())$('operationsPanel').classList.remove('hidden');else{$('operationsPanel').classList.remove('hidden');$('approvalsSection').classList.add('hidden');$('returnsSection').classList.add('hidden');document.querySelectorAll('[data-op-tab="approvalsSection"],[data-op-tab="returnsSection"]').forEach(x=>x.classList.add('hidden'));}}};
+
+ // Reconnect to an existing saved session after the user tests the connection.
+ const savedUrl=localStorage.getItem(URL_KEY),savedKey=localStorage.getItem(PUB_KEY);
+ if(savedUrl&&savedKey&&window.supabase){try{supabaseClient=window.supabase.createClient(savedUrl,savedKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});$('authPanel').classList.remove('hidden');supabaseClient.auth.getSession().then(({data,error})=>{if(!error&&data.session)onSignedIn(data.session.user);});}catch(e){}}
+})();
+</script>
+</body>
+</html>
