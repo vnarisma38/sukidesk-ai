@@ -379,10 +379,10 @@ input,select,textarea{min-width:0}
  $('rememberMe').checked=rememberChoice;
  const DEFAULT_SUPABASE_URL='https://xxykzpvtxdnobipmfxdp.supabase.co';
  const DEFAULT_SUPABASE_KEY='sb_publishable_c_GdhalUtJZ4-_xRqxXB8w_0-bo57gC';
- function buildSupabaseClient(remember){
+ function buildSupabaseClient(remember,clearOther=false){
    const chosen=remember?window.localStorage:window.sessionStorage;
    const other=remember?window.sessionStorage:window.localStorage;
-   other.removeItem(AUTH_STORAGE_KEY);
+   if(clearOther)other.removeItem(AUTH_STORAGE_KEY);
    supabaseClient=window.supabase.createClient(DEFAULT_SUPABASE_URL,DEFAULT_SUPABASE_KEY,{auth:{persistSession:true,storage:chosen,autoRefreshToken:true,detectSessionInUrl:true}});
    supabaseClient.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')showPasswordRecovery();});
  }
@@ -448,7 +448,7 @@ input,select,textarea{min-width:0}
    try{
      const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;
      if(data.session){$('rememberMe').checked=!remember;localStorage.setItem(REMEMBER_PREF,String(!remember));throw new Error('Sign out before changing this setting.');}
-     buildSupabaseClient(remember);
+     buildSupabaseClient(remember,true);
    }catch(e){status('loginStatus','Could not update Remember Me: '+e.message,'err');}
  });
  $('togglePasswordBtn').onclick=()=>{const field=$('password'),show=field.type==='password';field.type=show?'text':'password';$('togglePasswordBtn').setAttribute('aria-label',show?'Hide password':'Show password');$('togglePasswordBtn').title=show?'Hide password':'Show password';$('togglePasswordBtn').innerHTML=show?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';};
