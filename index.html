@@ -964,6 +964,7 @@ body:has(#loginPage:not(.hidden)){
      $('authStatus').textContent=joined.length+' business access record(s) loaded.';
      $('businessSelect').onchange=()=>{setBusinessFromSelect(joined);loadInventory();};
      setBusinessFromSelect(joined);
+     await loadInventory();
    }catch(e){status('authStatus','Could not load business access: '+e.message,'err');}
  }
  function setBusinessFromSelect(joined){
