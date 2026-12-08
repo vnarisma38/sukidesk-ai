@@ -286,6 +286,96 @@ input,select,textarea{min-width:0}
  #loginPage .login-brand-art{max-height:22vh}
 }
 
+
+/* v0.20 — polished official-login composition inspired by supplied reference */
+#loginPage.login-screen{
+ min-height:100vh;min-height:100svh;position:relative;isolation:isolate;overflow:hidden;
+ grid-template-columns:minmax(320px,.92fr) minmax(390px,1.08fr);
+ align-content:center;align-items:center;gap:clamp(28px,5vw,78px);
+ padding:clamp(34px,5vw,70px) clamp(28px,7vw,100px) 100px;
+ background:
+  radial-gradient(ellipse at 75% 25%,rgba(0,119,255,.42),transparent 42%),
+  linear-gradient(135deg,#04163f 0%,#062b70 55%,#031b50 100%) !important;
+}
+#loginPage.login-screen:before,#loginPage.login-screen:after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;left:-8%;width:118%;height:150px;
+ border:2px solid rgba(0,202,255,.62);border-color:rgba(0,202,255,.0) transparent rgba(0,202,255,.55) transparent;
+ border-radius:50%;transform:rotate(-8deg);filter:drop-shadow(0 0 12px rgba(0,202,255,.65));
+}
+#loginPage.login-screen:before{top:-95px;height:220px;box-shadow:0 18px 25px -24px #00d3ff}
+#loginPage.login-screen:after{bottom:-105px;height:220px;transform:rotate(-8deg);border-bottom-color:#00bfff}
+#loginPage .login-card{
+ justify-self:center;width:min(100%,430px);padding:30px 32px 28px;border-radius:22px;
+ border:1px solid rgba(255,255,255,.85);background:linear-gradient(145deg,#fff 0%,#edf4ff 100%);
+ box-shadow:0 18px 55px rgba(0,0,0,.32),0 0 0 1px rgba(0,204,255,.22);
+}
+#loginPage .login-card h1{font-size:clamp(29px,3vw,36px);color:#092d70}
+#loginPage .login-tagline{margin-bottom:22px;font-size:14px}
+#loginPage .login-card .login-fields{gap:15px}
+#loginPage .login-card .login-fields label{font-size:13px;color:#102e66}
+#loginPage .login-card input{height:46px;background:#f7faff;border-color:#c8d8ef;border-radius:10px;font-size:14px}
+#loginPage .login-card .login-options{margin-top:14px}
+#loginPage .login-card .login-submit{
+ width:100%;height:46px;margin-top:20px;border-radius:24px;
+ background:linear-gradient(100deg,#087bff,#062d83 75%);border:1px solid #24d9ff;
+ box-shadow:0 0 16px rgba(0,191,255,.38),0 8px 18px rgba(4,31,85,.22);
+}
+#loginPage .login-card .login-submit:hover{filter:brightness(1.12)}
+#loginPage .login-brand-panel{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+ width:100%;min-height:0;max-height:none;padding:0;background:transparent!important;border:0!important;
+ border-radius:0;box-shadow:none;
+}
+#loginPage .login-brand-art{
+ width:100%;max-width:590px;max-height:48vh;object-fit:contain;
+ mix-blend-mode:normal!important;filter:drop-shadow(0 8px 18px rgba(0,0,0,.22))!important;
+}
+#loginPage .login-feature-grid{
+ width:min(100%,590px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;
+}
+#loginPage .login-feature{
+ min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ color:#fff;text-align:center;font-size:11px;line-height:1.2;
+}
+#loginPage .login-feature span{
+ display:grid;place-items:center;width:48px;height:44px;border:1px solid #20d5ff;border-radius:11px;
+ color:#fff;font-size:23px;background:linear-gradient(145deg,rgba(5,112,224,.75),rgba(3,24,78,.92));
+ box-shadow:0 0 12px rgba(0,191,255,.35),inset 0 0 10px rgba(0,191,255,.18);
+}
+#loginPage .login-feature b{font-weight:650}
+#loginPage .login-footer{
+ position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:center;
+ gap:5px;color:#fff;text-align:center;font-size:13px;text-shadow:0 1px 5px #00143e;
+}
+#loginPage .login-footer small{font-size:11px;color:#d7e8ff}
+@media(max-width:900px){
+ #loginPage.login-screen{grid-template-columns:1fr;gap:24px;padding:28px 20px 92px}
+ #loginPage .login-card{order:1;width:min(100%,430px)}
+ #loginPage .login-brand-panel{order:2;width:min(100%,590px);gap:16px}
+ #loginPage .login-brand-art{max-height:27vh;max-width:440px}
+ #loginPage .login-feature-grid{gap:7px}
+}
+@media(max-width:520px){
+ #loginPage.login-screen{gap:18px;padding:18px 14px 86px}
+ #loginPage .login-card{padding:23px 20px;border-radius:18px}
+ #loginPage .login-brand-panel{gap:12px}
+ #loginPage .login-brand-art{max-height:19vh}
+ #loginPage .login-feature-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ #loginPage .login-feature{font-size:9px}
+ #loginPage .login-feature span{width:38px;height:36px;font-size:18px;border-radius:9px}
+ #loginPage .login-footer{bottom:12px;font-size:11px}
+ #loginPage .login-footer small{font-size:10px}
+}
+@media(max-height:680px) and (min-width:901px){
+ #loginPage.login-screen{padding-top:18px;padding-bottom:76px;gap:28px}
+ #loginPage .login-card{padding:22px 28px}
+ #loginPage .login-card .login-fields{gap:10px}
+ #loginPage .login-card input{height:40px}
+ #loginPage .login-card .login-submit{margin-top:12px;height:40px}
+ #loginPage .login-brand-art{max-height:38vh}
+ #loginPage .login-feature-grid{gap:6px}
+}
+
 </style>
 </head>
 <body>
@@ -313,7 +403,15 @@ input,select,textarea{min-width:0}
  </div>
  <div class="login-brand-panel">
   <img class="login-brand-art" src="./sukidesk-logo-clean.png" alt="SukiDesk AI — Smart Business System for Retail and SMEs">
+  <div class="login-feature-grid" aria-label="Platform features">
+   <div class="login-feature"><span aria-hidden="true">🛒</span><b>Sales &amp; Orders</b></div>
+   <div class="login-feature"><span aria-hidden="true">▦</span><b>Inventory</b></div>
+   <div class="login-feature"><span aria-hidden="true">♙</span><b>Staff &amp; Roles</b></div>
+   <div class="login-feature"><span aria-hidden="true">▥</span><b>Reports &amp; Insights</b></div>
+   <div class="login-feature"><span aria-hidden="true">⚙</span><b>Business Settings</b></div>
+  </div>
  </div>
+ <footer class="login-footer"><span>◇ &nbsp;SukiDesk AI – Official Business Platform</span><small>© 2026 SukiDesk AI. All rights reserved.</small></footer>
 </section>
 <header id="appHeader" class="hidden"><h1>SukiDesk AI <span style="font-weight:400">v0.16</span></h1><nav class="header-nav" aria-label="Main navigation"><button type="button" data-header-tab="posSection">Counter Sales</button><button type="button" data-header-tab="ordersSection">Orders</button><button type="button" data-header-tab="approvalsSection">Stock Approvals</button><button type="button" data-header-tab="returnsSection">Returns</button><button type="button" data-header-tab="inventoryPanel">Inventory</button><button type="button" data-header-tab="staffPanel" id="staffNavBtn" class="hidden">Staff Management</button></nav></header>
 <main id="appMain" class="hidden">
