@@ -622,6 +622,58 @@ body:has(#loginPage:not(.hidden)){
  #loginPage .login-card .login-options{max-width:280px!important}
 }
 
+
+/* v0.25 — reduce login card height while preserving readable controls */
+#loginPage .login-card{
+ padding:20px 24px 18px!important;
+}
+#loginPage .login-card h1{
+ font-size:26px!important;
+ line-height:1.15!important;
+ margin:0 0 4px!important;
+}
+#loginPage .login-tagline{
+ font-size:13px!important;
+ line-height:1.35!important;
+ margin:0 0 13px!important;
+}
+#loginPage .login-card .login-fields{
+ gap:10px!important;
+}
+#loginPage .login-card .login-fields label{
+ font-size:12px!important;
+ margin:0 0 4px!important;
+}
+#loginPage .login-card input{
+ height:42px!important;
+ padding:9px 12px!important;
+ font-size:14px!important;
+}
+#loginPage .login-card .password-wrap input{
+ padding-right:46px!important;
+}
+#loginPage .login-card .login-options{
+ margin-top:10px!important;
+ font-size:12px!important;
+}
+#loginPage .login-card #forgotPasswordBtn{
+ font-size:12px!important;
+}
+#loginPage .login-card .login-submit{
+ height:36px!important;
+ margin-top:13px!important;
+ font-size:13px!important;
+}
+#loginPage .login-card .status{
+ margin-top:8px!important;
+ font-size:12px!important;
+}
+@media(max-width:520px){
+ #loginPage .login-card{padding:18px 20px 16px!important}
+ #loginPage .login-card h1{font-size:25px!important}
+ #loginPage .login-card input{height:42px!important}
+}
+
 </style>
 </head>
 <body>
