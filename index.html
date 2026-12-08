@@ -587,6 +587,41 @@ body:has(#loginPage:not(.hidden)){
  mix-blend-mode:normal!important;
 }
 
+
+/* v0.24 — final compact login card sizing (wins over earlier theme rules) */
+#loginPage .login-card{
+ width:min(100%,360px)!important;
+ max-width:360px!important;
+ padding:26px 28px 24px!important;
+}
+#loginPage .login-card .login-fields,
+#loginPage .login-card .login-options{
+ width:100%!important;
+ max-width:280px!important;
+ margin-left:auto!important;
+ margin-right:auto!important;
+}
+#loginPage .login-card input{
+ width:100%;
+}
+#loginPage .login-card .login-submit{
+ width:132px!important;
+ height:40px!important;
+ margin:17px auto 0!important;
+}
+@media(max-width:850px){
+ #loginPage .login-card{width:min(100%,360px)!important;max-width:360px!important}
+}
+@media(max-width:520px){
+ #loginPage .login-card{
+  width:min(100%,360px)!important;
+  max-width:360px!important;
+  padding:23px 22px 21px!important;
+ }
+ #loginPage .login-card .login-fields,
+ #loginPage .login-card .login-options{max-width:280px!important}
+}
+
 </style>
 </head>
 <body>
