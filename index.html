@@ -330,19 +330,6 @@ input,select,textarea{min-width:0}
  width:100%;max-width:590px;max-height:48vh;object-fit:contain;
  mix-blend-mode:normal!important;filter:drop-shadow(0 8px 18px rgba(0,0,0,.22))!important;
 }
-#loginPage .login-feature-grid{
- width:min(100%,590px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;
-}
-#loginPage .login-feature{
- min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
- color:#fff;text-align:center;font-size:11px;line-height:1.2;
-}
-#loginPage .login-feature span{
- display:grid;place-items:center;width:48px;height:44px;border:1px solid #20d5ff;border-radius:11px;
- color:#fff;font-size:23px;background:linear-gradient(145deg,rgba(5,112,224,.75),rgba(3,24,78,.92));
- box-shadow:0 0 12px rgba(0,191,255,.35),inset 0 0 10px rgba(0,191,255,.18);
-}
-#loginPage .login-feature b{font-weight:650}
 #loginPage .login-footer{
  position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:center;
  gap:5px;color:#fff;text-align:center;font-size:13px;text-shadow:0 1px 5px #00143e;
@@ -353,16 +340,12 @@ input,select,textarea{min-width:0}
  #loginPage .login-card{order:1;width:min(100%,430px)}
  #loginPage .login-brand-panel{order:2;width:min(100%,590px);gap:16px}
  #loginPage .login-brand-art{max-height:27vh;max-width:440px}
- #loginPage .login-feature-grid{gap:7px}
 }
 @media(max-width:520px){
  #loginPage.login-screen{gap:18px;padding:18px 14px 86px}
  #loginPage .login-card{padding:23px 20px;border-radius:18px}
  #loginPage .login-brand-panel{gap:12px}
  #loginPage .login-brand-art{max-height:19vh}
- #loginPage .login-feature-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
- #loginPage .login-feature{font-size:9px}
- #loginPage .login-feature span{width:38px;height:36px;font-size:18px;border-radius:9px}
  #loginPage .login-footer{bottom:12px;font-size:11px}
  #loginPage .login-footer small{font-size:10px}
 }
@@ -373,7 +356,6 @@ input,select,textarea{min-width:0}
  #loginPage .login-card input{height:40px}
  #loginPage .login-card .login-submit{margin-top:12px;height:40px}
  #loginPage .login-brand-art{max-height:38vh}
- #loginPage .login-feature-grid{gap:6px}
 }
 
 </style>
@@ -403,13 +385,6 @@ input,select,textarea{min-width:0}
  </div>
  <div class="login-brand-panel">
   <img class="login-brand-art" src="./sukidesk-logo-clean.png" alt="SukiDesk AI — Smart Business System for Retail and SMEs">
-  <div class="login-feature-grid" aria-label="Platform features">
-   <div class="login-feature"><span aria-hidden="true">🛒</span><b>Sales &amp; Orders</b></div>
-   <div class="login-feature"><span aria-hidden="true">▦</span><b>Inventory</b></div>
-   <div class="login-feature"><span aria-hidden="true">♙</span><b>Staff &amp; Roles</b></div>
-   <div class="login-feature"><span aria-hidden="true">▥</span><b>Reports &amp; Insights</b></div>
-   <div class="login-feature"><span aria-hidden="true">⚙</span><b>Business Settings</b></div>
-  </div>
  </div>
  <footer class="login-footer"><span>◇ &nbsp;SukiDesk AI – Official Business Platform</span><small>© 2026 SukiDesk AI. All rights reserved.</small></footer>
 </section>
