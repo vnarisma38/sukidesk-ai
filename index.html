@@ -163,6 +163,61 @@ input,select,textarea{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* v0.17 — compact, balanced login and seamless brand artwork */
+.login-screen{
+ grid-template-columns:minmax(300px,.82fr) minmax(320px,1.18fr);
+ gap:clamp(24px,4vw,58px);
+ padding:clamp(22px,3.5vw,52px);
+}
+.login-card{
+ width:min(100%,420px);
+ padding:30px 32px;
+ border-radius:18px;
+ box-shadow:0 18px 48px rgba(0,0,0,.22);
+}
+.login-card h1{font-size:clamp(28px,2.5vw,34px);margin-bottom:6px}
+.login-tagline{font-size:14px;margin-bottom:22px}
+.login-card .login-fields{gap:15px}
+.login-card .login-fields label{font-size:13px;margin-bottom:6px}
+.login-card input{height:48px;padding:11px 14px;font-size:15px;border-radius:9px}
+.login-card .password-wrap input{padding-right:52px}
+.login-card .login-options{margin-top:13px;font-size:13px}
+.login-card #forgotPasswordBtn{font-size:13px}
+.login-card .login-submit{width:132px;height:42px;margin-top:20px;font-size:14px;border-radius:9px}
+.login-card .status{margin-top:11px;font-size:12px}
+.login-brand-panel{min-height:0;max-height:70vh}
+.login-brand-art{
+ width:100%;max-width:560px;max-height:58vh;object-fit:contain;
+ mix-blend-mode:screen;
+ filter:drop-shadow(0 12px 24px rgba(0,0,0,.14));
+}
+@media(max-width:900px){
+ .login-screen{grid-template-columns:1fr;gap:18px;padding:24px 18px}
+ .login-card{width:min(100%,420px);justify-self:center}
+ .login-brand-panel{width:min(100%,440px);justify-self:center;max-height:none}
+ .login-brand-art{max-width:400px;max-height:24vh}
+}
+@media(max-width:520px){
+ .login-screen{padding:16px 12px 20px;gap:12px}
+ .login-card{width:100%;max-width:400px;padding:22px 19px;border-radius:16px}
+ .login-card h1{font-size:28px}
+ .login-tagline{font-size:13px;margin-bottom:18px}
+ .login-card .login-fields{gap:14px}
+ .login-card input{height:46px;font-size:15px}
+ .login-card .login-submit{margin-top:17px}
+ .login-brand-panel{max-width:260px}
+ .login-brand-art{max-height:16vh}
+}
+@media(max-height:620px) and (orientation:landscape){
+ .login-screen{grid-template-columns:minmax(280px,.9fr) minmax(240px,1.1fr);gap:18px;padding:12px 3vw}
+ .login-card{width:min(100%,390px);padding:18px 22px}
+ .login-card .login-fields{gap:10px}
+ .login-card input{height:42px}
+ .login-card .login-submit{margin-top:12px;height:38px}
+ .login-brand-art{max-height:72vh}
+}
+
 </style>
 </head>
 <body>
@@ -378,7 +433,7 @@ input,select,textarea{min-width:0}
  const rememberChoice=localStorage.getItem(REMEMBER_PREF)==='true';
  $('rememberMe').checked=rememberChoice;
  const DEFAULT_SUPABASE_URL='https://xxykzpvtxdnobipmfxdp.supabase.co';
- const DEFAULT_SUPABASE_KEY='sb_publishable_c_GdhalUtJZ4-_xRqxXB8w_0-bo57gC';
+ const DEFAULT_SUPABASE_KEY='sb_publishable_c_gDhalUtJZ4-_xRqxXB8w_0-bo57gC';
  function buildSupabaseClient(remember,clearOther=false){
    const chosen=remember?window.localStorage:window.sessionStorage;
    const other=remember?window.sessionStorage:window.localStorage;
