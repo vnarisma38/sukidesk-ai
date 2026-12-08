@@ -558,6 +558,35 @@ th,td{border-bottom:1px solid #e7edf5}
  .panel{padding:16px;border-radius:12px}
 }
 
+
+/* Final cleanup: match the clean reference; remove legacy login waves */
+#loginPage.login-screen{
+ background:#f3f6fa!important;
+ border:0!important;
+ box-shadow:none!important;
+ border-radius:0!important;
+}
+#loginPage.login-screen::before,
+#loginPage.login-screen::after{
+ content:none!important;
+ display:none!important;
+ box-shadow:none!important;
+ border:0!important;
+ background:none!important;
+}
+body:has(#loginPage:not(.hidden)){
+ background:#f3f6fa!important;
+}
+#loginPage .login-brand-panel{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+#loginPage .login-brand-art{
+ filter:none!important;
+ mix-blend-mode:normal!important;
+}
+
 </style>
 </head>
 <body>
