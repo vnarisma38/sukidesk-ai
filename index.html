@@ -400,7 +400,7 @@ input,select,textarea{min-width:0}
    try{
      buildSupabaseClient($('rememberMe').checked);
      const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;
-     const recoveryLink=/[?&#]type=recovery(?:&|$)/i.test(window.location.href);
+     const recoveryLink=/[?&#]type=recovery(?:&|$)/i.test(window.location.href)||new URLSearchParams(window.location.search).has('code');
      if(recoveryLink){showPasswordRecovery();}
      else if(data.session){await onSignedIn(data.session.user);}
    }catch(e){status('loginStatus','Could not connect securely. Please refresh and try again. '+e.message,'err');}
