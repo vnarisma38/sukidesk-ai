@@ -628,6 +628,32 @@ body[data-theme="dark"] #appHeader .profile-menu .profile-signout .menu-icon{col
 body[data-theme="dark"] #appShell .dash-alert,body[data-theme="dark"] #appShell .dash-order-row{border-color:#34445d!important}
 body[data-theme="dark"] #appShell a{color:#83b7ff}
 @media(prefers-reduced-motion:reduce){body[data-theme="dark"] *{transition:none!important}}
+
+/* Dark-mode contrast correction for dashboard-specific components */
+body[data-theme="dark"] #appHeader .topbar-brand b{color:#f3f7ff!important}
+body[data-theme="dark"] #appHeader .topbar-brand{color:#f3f7ff!important}
+body[data-theme="dark"] #appShell .dash-kpi,
+body[data-theme="dark"] #appShell .dash-card{
+ background:#19283e!important;
+ color:#eaf1fc!important;
+ border:1px solid #354a66!important;
+ box-shadow:0 6px 20px rgba(0,0,0,.22)!important;
+}
+body[data-theme="dark"] #appShell .dash-kpi small,
+body[data-theme="dark"] #appShell .dash-card small,
+body[data-theme="dark"] #appShell .dash-alert small,
+body[data-theme="dark"] #appShell .chart-bar-wrap small{color:#b5c4d9!important}
+body[data-theme="dark"] #appShell .dash-kpi strong{color:#f4f8ff!important}
+body[data-theme="dark"] #appShell .dash-card h3{color:#f0f5ff!important}
+body[data-theme="dark"] #appShell .sales-chart{background:repeating-linear-gradient(to bottom,transparent 0,transparent 43px,#35465f 44px)!important}
+body[data-theme="dark"] #appShell .dash-alert{color:#e5edf8!important;border-color:#354a66!important}
+body[data-theme="dark"] #appShell .dash-alert>span{color:#edf4ff!important}
+body[data-theme="dark"] #appShell .dash-alert small{color:#aebed3!important}
+body[data-theme="dark"] #appShell .alert-status{color:#ffb4b4!important;background:#512d38!important;border-radius:20px;padding:4px 8px}
+body[data-theme="dark"] #appShell .chart-bar-wrap small{color:#b5c4d9!important}
+body[data-theme="dark"] #appShell .dash-orders th{background:#263851!important;color:#edf4ff!important}
+body[data-theme="dark"] #appShell .dash-orders td{color:#dce7f6!important}
+body[data-theme="dark"] #appShell .dash-card .text-action{color:#82bdff!important}
 </style>
 <style>
 /* v0.24 — final compact login card sizing (wins over earlier theme rules) */
