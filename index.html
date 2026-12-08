@@ -330,13 +330,8 @@ input,select,textarea{min-width:0}
  width:100%;max-width:590px;max-height:48vh;object-fit:contain;
  mix-blend-mode:normal!important;filter:drop-shadow(0 8px 18px rgba(0,0,0,.22))!important;
 }
-#loginPage .login-footer{
- position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:center;
- gap:5px;color:#fff;text-align:center;font-size:13px;text-shadow:0 1px 5px #00143e;
-}
-#loginPage .login-footer small{font-size:11px;color:#d7e8ff}
 @media(max-width:900px){
- #loginPage.login-screen{grid-template-columns:1fr;gap:24px;padding:28px 20px 92px}
+ #loginPage.login-screen{grid-template-columns:1fr;gap:24px;padding:28px 20px}
  #loginPage .login-card{order:1;width:min(100%,430px)}
  #loginPage .login-brand-panel{order:2;width:min(100%,590px);gap:16px}
  #loginPage .login-brand-art{max-height:27vh;max-width:440px}
@@ -346,11 +341,9 @@ input,select,textarea{min-width:0}
  #loginPage .login-card{padding:23px 20px;border-radius:18px}
  #loginPage .login-brand-panel{gap:12px}
  #loginPage .login-brand-art{max-height:19vh}
- #loginPage .login-footer{bottom:12px;font-size:11px}
- #loginPage .login-footer small{font-size:10px}
 }
 @media(max-height:680px) and (min-width:901px){
- #loginPage.login-screen{padding-top:18px;padding-bottom:76px;gap:28px}
+ #loginPage.login-screen{padding-top:18px;padding-bottom:30px;gap:28px}
  #loginPage .login-card{padding:22px 28px}
  #loginPage .login-card .login-fields{gap:10px}
  #loginPage .login-card input{height:40px}
@@ -386,7 +379,6 @@ input,select,textarea{min-width:0}
  <div class="login-brand-panel">
   <img class="login-brand-art" src="./sukidesk-logo-clean.png" alt="SukiDesk AI — Smart Business System for Retail and SMEs">
  </div>
- <footer class="login-footer"><span>◇ &nbsp;SukiDesk AI – Official Business Platform</span><small>© 2026 SukiDesk AI. All rights reserved.</small></footer>
 </section>
 <header id="appHeader" class="hidden"><h1>SukiDesk AI <span style="font-weight:400">v0.16</span></h1><nav class="header-nav" aria-label="Main navigation"><button type="button" data-header-tab="posSection">Counter Sales</button><button type="button" data-header-tab="ordersSection">Orders</button><button type="button" data-header-tab="approvalsSection">Stock Approvals</button><button type="button" data-header-tab="returnsSection">Returns</button><button type="button" data-header-tab="inventoryPanel">Inventory</button><button type="button" data-header-tab="staffPanel" id="staffNavBtn" class="hidden">Staff Management</button></nav></header>
 <main id="appMain" class="hidden">
