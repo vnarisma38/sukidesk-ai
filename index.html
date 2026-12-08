@@ -218,6 +218,36 @@ input,select,textarea{min-width:0}
  .login-brand-art{max-height:72vh}
 }
 
+
+/* v0.18 — improve logo contrast and balance the login background */
+.login-screen{
+ background:
+  radial-gradient(ellipse at 88% 18%,rgba(0,211,255,.16) 0%,transparent 34%),
+  linear-gradient(90deg,#06183f 0%,#0a2d6b 46%,#eaf3ff 46%,#f7fbff 100%);
+}
+.login-brand-panel{
+ background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(220,239,255,.72));
+ border:1px solid rgba(255,255,255,.48);
+ border-radius:28px;
+ padding:clamp(18px,3vw,36px);
+ box-shadow:0 18px 50px rgba(8,38,83,.10);
+}
+.login-brand-art{
+ mix-blend-mode:normal;
+ filter:drop-shadow(0 10px 18px rgba(10,45,107,.12));
+}
+@media(max-width:900px){
+ .login-screen{
+  background:
+   radial-gradient(ellipse at 50% 10%,rgba(0,211,255,.18) 0%,transparent 35%),
+   linear-gradient(180deg,#06183f 0%,#0a2d6b 54%,#eaf3ff 54%,#f7fbff 100%);
+ }
+ .login-brand-panel{border-radius:22px}
+}
+@media(max-width:520px){
+ .login-screen{background:linear-gradient(135deg,#06183f 0%,#0a2d6b 100%)}
+}
+
 </style>
 </head>
 <body>
