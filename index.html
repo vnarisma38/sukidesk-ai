@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SukiDesk AI v0.17 — Responsive Login</title>
+<title>SukiDesk AI v0.18 — Shift History</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--green:#0D6EFD;--green2:#EAF2FF;--ink:#14233F;--muted:#64748B;--line:#DCE5F0;--bg:#F4F7FB;--red:#B42318;--amber:#946200}
@@ -1013,13 +1013,13 @@ body[data-theme="dark"] .approval-notice{background:#ef4444;color:#fff!important
 <h3 style="margin-top:18px">Business staff</h3>
 <div class="tablewrap"><table><thead><tr><th>Email</th><th>Role</th><th>Access</th><th>Actions</th></tr></thead><tbody id="staffRows"></tbody></table></div>
 </section>
-<p class="muted" style="text-align:center">SukiDesk AI v0.16 · Responsive branded release · Development build — production readiness testing required.</p>
+<p class="muted" style="text-align:center">SukiDesk AI v0.18 · Cash Register & Shift History · Development build — production readiness testing required.</p>
 </main>
 <script>
 (() => {
  const $ = id => document.getElementById(id);
  let supabaseClient = null, currentUser = null, memberships = [], selectedBusinessId = null, selectedRole = null, products = [];
- let approvalBadgeTimer=null,activeShift=null;
+ let approvalBadgeTimer=null,activeShift=null,lastRenderedShiftId=null;
  const URL_KEY='sukidesk_supabase_url_v1', PUB_KEY='sukidesk_supabase_publishable_v1';
  const fmt = n => '₱' + Number(n||0).toFixed(2);
  const status = (id,msg,type='') => { const el=$(id); el.textContent=msg; el.className='status'+(type?' '+type:''); };
