@@ -703,7 +703,21 @@ body:has(#loginPage:not(.hidden)){
   <img class="login-brand-art" src="./sukidesk-logo-clean.png" alt="SukiDesk AI — Smart Business System for Retail and SMEs">
  </div>
 </section>
-<header id="appHeader" class="hidden"><h1>SukiDesk AI <span style="font-weight:400">v0.16</span></h1><nav class="header-nav" aria-label="Main navigation"><button type="button" data-header-tab="posSection">Counter Sales</button><button type="button" data-header-tab="ordersSection">Orders</button><button type="button" data-header-tab="approvalsSection">Stock Approvals</button><button type="button" data-header-tab="returnsSection">Returns</button><button type="button" data-header-tab="inventoryPanel">Inventory</button><button type="button" data-header-tab="staffPanel" id="staffNavBtn" class="hidden">Staff Management</button></nav></header>
+<header id="appHeader" class="hidden">
+ <div class="app-header-top">
+  <h1>SukiDesk AI <span style="font-weight:400">v0.16</span></h1>
+  <div class="header-account">
+   <div id="signedInLine" class="header-user muted"></div>
+   <div id="businessArea" class="header-business hidden">
+    <select id="businessSelect" aria-label="Select business"></select>
+    <span id="roleLine" class="header-role"></span>
+    <button class="secondary header-signout" id="signOutBtn" type="button">Sign out</button>
+    <button id="loadInventoryBtn" class="hidden" type="button" aria-hidden="true" tabindex="-1">Load this business inventory</button>
+   </div>
+  </div>
+ </div>
+ <nav class="header-nav" aria-label="Main navigation"><button type="button" data-header-tab="posSection">Counter Sales</button><button type="button" data-header-tab="ordersSection">Orders</button><button type="button" data-header-tab="approvalsSection">Stock Approvals</button><button type="button" data-header-tab="returnsSection">Returns</button><button type="button" data-header-tab="inventoryPanel">Inventory</button><button type="button" data-header-tab="staffPanel" id="staffNavBtn" class="hidden">Staff Management</button></nav>
+</header>
 <main id="appMain" class="hidden">
 <section class="panel hidden" id="connectionPanel">
 <h2>1. Supabase connection</h2>
@@ -716,16 +730,7 @@ body:has(#loginPage:not(.hidden)){
 <p class="muted">Use only your Supabase publishable key (starts with sb_publishable_). Never enter a service_role key or secret key.</p>
 </section>
 
-<section class="panel hidden" id="authPanel">
-<h2>2. Account and business access</h2>
-<div id="signedInLine" class="muted"></div>
-<div id="businessArea" class="hidden">
- <label for="businessSelect">Select business</label><select id="businessSelect"></select>
- <div id="roleLine" class="muted" style="margin-top:7px"></div>
- <div class="actions"><button id="loadInventoryBtn">Load this business inventory</button><button class="secondary" id="signOutBtn">Sign out</button></div>
-</div>
-<div id="authStatus" class="status"></div>
-</section>
+<section class="hidden" id="authPanel" aria-hidden="true"><div id="authStatus" class="status"></div></section>
 
 <section class="panel hidden" id="inventoryPanel">
 <h2>3. Product inventory</h2>
@@ -1140,3 +1145,21 @@ body:has(#loginPage:not(.hidden)){
 </script>
 </body>
 </html>
+/* v0.24 — compact account controls in the top-right header */
+.app-header-top{display:flex;align-items:center;justify-content:space-between;gap:20px;min-width:0}
+.app-header-top h1{flex:0 0 auto}
+.header-account{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0;max-width:52%}
+.header-user{font-size:12px;text-align:right;overflow-wrap:anywhere}
+.header-business{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.header-business select{width:auto;min-width:150px;max-width:230px;margin:0;padding:7px 30px 7px 10px;font-size:12px}
+.header-role{font-size:12px;color:#64748b;white-space:nowrap}
+.header-signout{padding:7px 10px!important;font-size:12px!important;white-space:nowrap}
+#appHeader .header-nav{margin-top:12px}
+@media(max-width:700px){
+ .app-header-top{align-items:flex-start;flex-direction:column;gap:10px}
+ .header-account{align-items:stretch;max-width:100%;width:100%}
+ .header-user{text-align:left}
+ .header-business{justify-content:flex-start}
+ .header-business select{flex:1;min-width:130px;max-width:100%}
+ .header-role{align-self:center}
+}
