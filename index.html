@@ -654,6 +654,46 @@ body[data-theme="dark"] #appShell .chart-bar-wrap small{color:#b5c4d9!important}
 body[data-theme="dark"] #appShell .dash-orders th{background:#263851!important;color:#edf4ff!important}
 body[data-theme="dark"] #appShell .dash-orders td{color:#dce7f6!important}
 body[data-theme="dark"] #appShell .dash-card .text-action{color:#82bdff!important}
+
+/* Dark-mode status badge readability: retain semantic colors with strong foreground contrast */
+body[data-theme="dark"] #appShell .badge,
+body[data-theme="dark"] #appShell .pill,
+body[data-theme="dark"] #appShell .status-badge,
+body[data-theme="dark"] #appShell .status-pill{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:24px;padding:4px 10px;border-radius:999px;
+ font-size:12px;font-weight:700;line-height:1.25;letter-spacing:.01em;
+ color:#eaf2ff!important;background:#30435d!important;
+ border:1px solid #506783!important;opacity:1!important;
+ text-shadow:none!important;filter:none!important;
+}
+body[data-theme="dark"] #appShell .badge.pending,
+body[data-theme="dark"] #appShell .pill.pending,
+body[data-theme="dark"] #appShell .status-badge.pending{
+ color:#ffe3a3!important;background:#59451d!important;border-color:#94732d!important;
+}
+body[data-theme="dark"] #appShell .badge.completed,
+body[data-theme="dark"] #appShell .pill.completed,
+body[data-theme="dark"] #appShell .status-badge.completed{
+ color:#b9f6d0!important;background:#164b39!important;border-color:#287957!important;
+}
+body[data-theme="dark"] #appShell .badge.cancelled,
+body[data-theme="dark"] #appShell .badge.rejected,
+body[data-theme="dark"] #appShell .pill.cancelled,
+body[data-theme="dark"] #appShell .pill.rejected,
+body[data-theme="dark"] #appShell .status-badge.cancelled,
+body[data-theme="dark"] #appShell .status-badge.rejected{
+ color:#ffc1c1!important;background:#592d38!important;border-color:#914958!important;
+}
+body[data-theme="dark"] #appShell .badge.approved,
+body[data-theme="dark"] #appShell .pill.approved,
+body[data-theme="dark"] #appShell .status-badge.approved{
+ color:#b9e0ff!important;background:#1d4267!important;border-color:#356b9f!important;
+}
+body[data-theme="dark"] #appShell .badge.expired,
+body[data-theme="dark"] #appShell .pill.expired{
+ color:#e3d4ff!important;background:#44345f!important;border-color:#69518c!important;
+}
 </style>
 <style>
 /* v0.24 — final compact login card sizing (wins over earlier theme rules) */
