@@ -737,6 +737,16 @@ body[data-theme="dark"] #appShell .quick-action-grid button:first-child{backgrou
 body[data-theme="dark"] #appShell .quick-action-grid .quick-action-icon{width:22px;height:22px;color:#A9D5FF;stroke:currentColor}
 body[data-theme="dark"] #appShell .quick-action-grid button:first-child .quick-action-icon{color:#fff}
 body[data-theme="dark"] #appShell .quick-action-grid b{font-size:10px;font-weight:650;color:inherit}
+
+/* Product photo upload and inventory thumbnail */
+.product-photo-field{min-width:0}
+.product-photo-field input{display:block;width:100%;margin-top:7px}
+.product-photo-preview{display:flex;align-items:center;gap:10px;min-height:54px;margin-top:8px;padding:8px;border:1px dashed #9aabc0;border-radius:10px;color:#68788d;font-size:12px}
+.product-photo-preview img{width:54px;height:54px;object-fit:cover;border-radius:8px}
+.product-table-name{display:flex;align-items:center;gap:10px;min-width:150px}
+.product-table-thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid #d8e1ec}
+body[data-theme="dark"] .product-photo-preview{border-color:#344966;color:#a9bad0;background:#101c2d}
+body[data-theme="dark"] .product-table-thumb{border-color:#344966}
 </style>
 <style>
 /* v0.24 — final compact login card sizing (wins over earlier theme rules) */
@@ -936,6 +946,7 @@ body[data-theme="dark"] #appShell .quick-action-grid b{font-size:10px;font-weigh
   <div><label>Initial stock</label><input id="newStock" type="number" min="0" step="1" value="0"></div>
   <div><label>Minimum stock alert</label><input id="newMinimum" type="number" min="0" step="1" value="0"></div>
   <div><label>Unit</label><input id="newUnit" maxlength="30" value="piece" placeholder="piece, cup, bottle"></div>
+  <div class="product-photo-field"><label for="newProductPhoto">Product photo <span class="muted">(optional)</span></label><input id="newProductPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG, PNG or WEBP · Maximum 5 MB</small><div id="newProductPhotoPreview" class="product-photo-preview">No photo selected</div></div>
  </div>
  <div class="actions"><button id="addProductBtn">Add product</button></div>
  <div id="addStatus" class="status"></div>
@@ -1192,7 +1203,7 @@ body[data-theme="dark"] #appShell .quick-action-grid b{font-size:10px;font-weigh
  async function loadInventory(){
    try{
      setBusinessFromSelect(memberships.map(m=>({...m})));
-     const {data,error}=await supabaseClient.from('products').select('id,name,selling_price,stock_qty,minimum_stock,unit,is_active,created_at,updated_at').eq('business_id',selectedBusinessId).order('name',{ascending:true});
+     const {data,error}=await supabaseClient.from('products').select('id,name,selling_price,stock_qty,minimum_stock,unit,is_active,image_path,created_at,updated_at').eq('business_id',selectedBusinessId).order('name',{ascending:true});
      if(error)throw error;products=data||[];
      const active=products.filter(p=>p.is_active),out=active.filter(p=>p.stock_qty<=0),low=active.filter(p=>p.stock_qty>0&&p.stock_qty<=p.minimum_stock);
      $('activeCount').textContent=active.length;$('lowCount').textContent=low.length;$('outCount').textContent=out.length;$('totalCount').textContent=products.length;
@@ -1201,7 +1212,7 @@ body[data-theme="dark"] #appShell .quick-action-grid b{font-size:10px;font-weigh
      $('productRows').innerHTML=products.map(p=>{
        let state=!p.is_active?'Inactive':p.stock_qty<=0?'Out of stock':p.stock_qty<=p.minimum_stock?'Low stock':'In stock';
        let cls=!p.is_active?'':p.stock_qty<=0?'out':p.stock_qty<=p.minimum_stock?'low':'';
-       return `<tr><td><strong>${esc(p.name)}</strong></td><td>${fmt(p.selling_price)}</td><td>${p.stock_qty}</td><td>${p.minimum_stock}</td><td>${esc(p.unit)}</td><td><span class="pill ${cls}">${state}</span></td><td>${isManager()?`<button class="secondary" data-edit="${esc(p.id)}">Edit</button>`:'—'}</td></tr>`;
+       return `<tr><td><span class="product-table-name">${p.image_path?`<img class="product-table-thumb" src="${esc(supabaseClient.storage.from('product-photos').getPublicUrl(p.image_path).data.publicUrl)}" alt="">`:``}<strong>${esc(p.name)}</strong></span></td><td>${fmt(p.selling_price)}</td><td>${p.stock_qty}</td><td>${p.minimum_stock}</td><td>${esc(p.unit)}</td><td><span class="pill ${cls}">${state}</span></td><td>${isManager()?`<button class="secondary" data-edit="${esc(p.id)}">Edit</button>`:'—'}</td></tr>`;
      }).join('')||'<tr><td colspan="7">No products found.</td></tr>';
      document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{selectProduct('editProduct',b.dataset.edit);fillEdit();switchTab('editSection');});
      populateProductSelectors();
@@ -1234,12 +1245,33 @@ body[data-theme="dark"] #appShell .quick-action-grid b{font-size:10px;font-weigh
  function switchTab(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));}
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
  function requireManager(){if(!supabaseClient||!currentUser)throw new Error('Please sign in first.');if(!isManager())throw new Error('Only an active owner or manager can manage inventory.');}
+ const photoInput=$('newProductPhoto'),photoPreview=$('newProductPhotoPreview');
+ photoInput.onchange=()=>{
+   const file=photoInput.files?.[0];
+   if(!file){photoPreview.textContent='No photo selected';return;}
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){photoInput.value='';photoPreview.textContent='Choose JPG, PNG or WEBP up to 5 MB.';return;}
+   const url=URL.createObjectURL(file);photoPreview.innerHTML='<img alt="Selected product photo" src="'+url+'"><span>'+esc(file.name)+'</span>';
+ };
  $('addProductBtn').onclick=async()=>{
-   try{requireManager();const name=$('newName').value.trim(),price=$('newPrice').value,stock=$('newStock').value,minimum=$('newMinimum').value,unit=$('newUnit').value.trim();
+   let createdProductId=null;
+   try{
+     requireManager();
+     const name=$('newName').value.trim(),price=$('newPrice').value,stock=$('newStock').value,minimum=$('newMinimum').value,unit=$('newUnit').value.trim(),photo=photoInput.files?.[0]||null;
      if(!name||price===''||stock===''||minimum==='')throw new Error('Complete all required fields.');
-     const id=await rpc('add_sukidesk_product',{_business_id:selectedBusinessId,_name:name,_selling_price:Number(price),_initial_stock:Number(stock),_minimum_stock:Number(minimum),_unit:unit||'piece'});
-     status('addStatus','Product created successfully. Product ID: '+id,'ok');$('newName').value='';$('newPrice').value='';$('newStock').value='0';$('newMinimum').value='0';await loadInventory();
-   }catch(e){status('addStatus','Could not add product: '+e.message,'err');}
+     if(photo&&(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>5*1024*1024))throw new Error('Product photo must be JPG, PNG or WEBP and no larger than 5 MB.');
+     createdProductId=await rpc('add_sukidesk_product',{_business_id:selectedBusinessId,_name:name,_selling_price:Number(price),_initial_stock:Number(stock),_minimum_stock:Number(minimum),_unit:unit||'piece'});
+     if(photo){
+       const ext=photo.type==='image/jpeg'?'jpg':photo.type==='image/png'?'png':'webp';
+       const path=selectedBusinessId+'/'+createdProductId+'/'+crypto.randomUUID()+'.'+ext;
+       const {error:uploadError}=await supabaseClient.storage.from('product-photos').upload(path,photo,{contentType:photo.type,upsert:false});
+       if(uploadError)throw new Error('Product was created, but photo upload failed: '+uploadError.message);
+       const {error:saveError}=await supabaseClient.rpc('set_sukidesk_product_image',{_product_id:createdProductId,_image_path:path});
+       if(saveError)throw new Error('Product was created and photo uploaded, but saving its photo link failed: '+saveError.message);
+     }
+     status('addStatus',photo?'Product and photo saved successfully. Product ID: '+createdProductId:'Product created successfully. You can add a photo later by editing the product. Product ID: '+createdProductId,'ok');
+     $('newName').value='';$('newPrice').value='';$('newStock').value='0';$('newMinimum').value='0';photoInput.value='';photoPreview.textContent='No photo selected';
+     await loadInventory();
+   }catch(e){status('addStatus',(createdProductId?'Product created, but photo setup may need attention: ':'Could not add product: ')+e.message,'err');await loadInventory();}
  };
  $('saveEditBtn').onclick=async()=>{
    try{requireManager();const id=$('editProduct').value;if(!id)throw new Error('Select a product.');
