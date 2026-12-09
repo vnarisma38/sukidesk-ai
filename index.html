@@ -1039,6 +1039,49 @@ body[data-theme="dark"] .approval-notice{background:#ef4444;color:#fff!important
 @media(max-width:900px){#loginPage .login-brand-panel{width:min(100%,560px)!important;aspect-ratio:590/567;min-height:0!important;padding:0!important}}
 @media(max-width:520px){#loginPage .login-brand-panel{width:100%!important;aspect-ratio:590/567;min-height:0!important;padding:0!important}}
 </style>
+
+<style>
+/* v0.25 — restore a true two-column sign-in layout: artwork left, functional form right */
+#loginPage.login-screen{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.18fr) minmax(370px,.82fr)!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ align-items:stretch!important;justify-items:stretch!important;
+ gap:0!important;width:100%!important;min-height:100vh!important;min-height:100svh!important;
+ padding:24px!important;margin:0!important;overflow:auto!important;background:#f3f7fb!important;
+}
+#loginPage .login-brand-panel{
+ grid-column:1!important;grid-row:1!important;position:relative!important;inset:auto!important;
+ display:block!important;width:100%!important;height:auto!important;min-height:calc(100vh - 48px)!important;
+ max-height:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;border:0!important;border-radius:20px!important;
+ background:#0b2547!important;box-shadow:0 12px 36px rgba(15,35,65,.13)!important;
+}
+#loginPage .login-brand-photo{
+ display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:inherit!important;
+}
+#loginPage .login-card{
+ grid-column:2!important;grid-row:1!important;position:relative!important;left:auto!important;top:auto!important;
+ transform:none!important;align-self:center!important;justify-self:center!important;
+ width:min(100%,470px)!important;max-width:470px!important;margin:0 auto!important;
+ padding:clamp(24px,2.6vw,40px)!important;border:1px solid #e8edf4!important;
+ border-radius:20px!important;background:#fff!important;box-shadow:0 12px 38px rgba(25,45,75,.10)!important;
+ text-align:left!important;z-index:1!important;
+}
+@media(max-width:900px){
+ #loginPage.login-screen{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:18px!important;padding:20px 16px!important;align-content:center!important}
+ #loginPage .login-brand-panel{grid-column:1!important;grid-row:1!important;width:min(100%,680px)!important;justify-self:center!important;min-height:0!important;aspect-ratio:590/567!important;height:auto!important}
+ #loginPage .login-brand-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+ #loginPage .login-card{grid-column:1!important;grid-row:2!important;width:min(100%,470px)!important;justify-self:center!important}
+}
+@media(max-width:520px){
+ #loginPage.login-screen{padding:14px 12px!important;gap:14px!important}
+ #loginPage .login-brand-panel{width:100%!important;border-radius:12px!important}
+ #loginPage .login-card{padding:22px 19px!important;border-radius:15px!important}
+}
+</style>
+
 </head>
 <body>
 <section id="loginPage" class="login-screen">
