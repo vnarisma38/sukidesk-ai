@@ -963,6 +963,16 @@ body[data-theme="dark"] .approval-notice{background:#ef4444;color:#fff!important
  <div class="actions"><button id="addCartBtn">Add to order</button></div>
  <div class="tablewrap"><table><thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Line total</th><th></th></tr></thead><tbody id="cartRows"></tbody></table></div>
  <div style="text-align:right;font-size:18px;font-weight:700;margin-top:10px">Order total: <span id="cartTotal">₱0.00</span></div>
+ <div class="panel" style="margin-top:14px">
+  <h3>Payment method</h3>
+  <p class="muted">Choose one method or split the total across multiple methods. Only the cash portion is added to the cash drawer.</p>
+  <div id="paymentLines"></div>
+  <div class="actions"><button type="button" class="secondary" id="addPaymentLineBtn">＋ Add split payment</button></div>
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-weight:700">
+   <span>Payment total: <b id="paymentTotal">₱0.00</b></span><span>Remaining: <b id="paymentRemaining">₱0.00</b></span>
+  </div>
+  <div id="paymentStatus" class="status" aria-live="polite"></div>
+ </div>
  <div class="note">Normal sales are allowed only when available stock covers the requested quantity. Products with zero, negative, or insufficient stock cannot be added to a normal order.</div>
  <div class="actions"><button id="submitOrderBtn">Submit normal order</button><button class="secondary" id="clearCartBtn">Clear order</button></div>
  <div class="panel" style="margin-top:16px;background:#fffaf0;border-color:#e7c879">
@@ -1259,7 +1269,48 @@ async function refreshDashboard(){const active=products.filter(p=>p.is_active),l
  function renderCart(){const rows=$('cartRows');rows.innerHTML=cart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.quantity}</td><td>${money(x.price)}</td><td>${money(x.price*x.quantity)}</td><td><button class="danger" data-cart-remove="${i}">Remove</button></td></tr>`).join('')||'<tr><td colspan="5">No items added yet.</td></tr>';rows.querySelectorAll('[data-cart-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.cartRemove),1);renderCart();});$('cartTotal').textContent=money(cart.reduce((a,x)=>a+x.price*x.quantity,0));}
  $('addCartBtn').onclick=()=>{try{const p=products.find(x=>x.id===$('posProduct').value),q=Number($('posQty').value);if(!p||!p.is_active)throw new Error('Select an active product.');if(!Number.isSafeInteger(q)||q<1)throw new Error('Enter a whole-number quantity greater than zero.');const found=cart.find(x=>x.product_id===p.id),already=found?found.quantity:0,available=p.stock_qty-already;if(available<q)throw new Error('Not enough stock for a normal sale. Available after current cart: '+Math.max(available,0)+'. Use the separate stock approval request below.');if(found)found.quantity+=q;else cart.push({product_id:p.id,name:p.name,price:Number(p.selling_price),quantity:q});renderCart();status('posStatus','Item added to the normal order.');}catch(e){status('posStatus',e.message,'err');}};
  $('clearCartBtn').onclick=()=>{cart=[];renderCart();status('posStatus','Order cleared.');};
- $('submitOrderBtn').onclick=async()=>{try{if(!currentUser||!selectedBusinessId)throw new Error('Sign in and select a business first.');if(!activeShift||activeShift.status!=='open')throw new Error('Open your cash register shift before recording a sale.');if(!cart.length)throw new Error('Add at least one in-stock product.');const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity}));const orderId=await rpc('create_sukidesk_order',{_business_id:selectedBusinessId,_items:items,_override_reason:null,_idempotency_key:uuid()});cart=[];renderCart();await loadInventory();await loadShift();status('posStatus','Normal order completed. Order ID: '+orderId+'.','ok');await loadOrders();}catch(e){status('posStatus','Could not submit normal order: '+e.message,'err');}};
+ let paymentLines=[{method:'cash',amount:0,cash_received:0,reference:''}];
+ const paymentMethodLabels={cash:'Cash',gcash:'GCash',maya:'Maya',bank_transfer:'Bank Transfer',card:'Debit / Credit Card'};
+ function paymentGrandTotal(){return cart.reduce((sum,x)=>sum+x.price*x.quantity,0);}
+ function renderPaymentLines(){
+  const host=$('paymentLines');if(!host)return;
+  host.innerHTML=paymentLines.map((p,i)=>'<div class="grid" style="align-items:end;border:1px solid var(--border,#dbe3ee);border-radius:10px;padding:10px;margin:8px 0">'+
+   '<div><label>Method</label><select data-pay-method="'+i+'">'+Object.entries(paymentMethodLabels).map(([v,l])=>'<option value="'+v+'" '+(p.method===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
+   '<div><label>Amount applied (₱)</label><input data-pay-amount="'+i+'" type="number" min="0" step="0.01" value="'+(p.amount||'')+'" placeholder="0.00"></div>'+
+   (p.method==='cash'?'<div><label>Cash received (₱)</label><input data-pay-cash="'+i+'" type="number" min="0" step="0.01" value="'+(p.cash_received||'')+'" placeholder="0.00"><small>Change: '+money(Math.max(0,Number(p.cash_received||0)-Number(p.amount||0)))+'</small></div>':'<div><label>Reference (optional)</label><input data-pay-ref="'+i+'" type="text" maxlength="120" value="'+esc(p.reference||'')+'" placeholder="Transaction reference"></div>')+
+   (paymentLines.length>1?'<div><button type="button" class="danger" data-pay-remove="'+i+'">Remove</button></div>':'')+'</div>').join('');
+  host.querySelectorAll('[data-pay-method]').forEach(el=>el.onchange=()=>{paymentLines[Number(el.dataset.payMethod)].method=el.value;renderPaymentLines();updatePaymentSummary();});
+  host.querySelectorAll('[data-pay-amount]').forEach(el=>el.oninput=()=>{const i=Number(el.dataset.payAmount),p=paymentLines[i],old=Number(p.amount||0);p.amount=Number(el.value||0);if(p.method==='cash'&&Number(p.cash_received||0)===old)p.cash_received=p.amount;renderPaymentLines();updatePaymentSummary();});
+  host.querySelectorAll('[data-pay-cash]').forEach(el=>el.oninput=()=>{paymentLines[Number(el.dataset.payCash)].cash_received=Number(el.value||0);updatePaymentSummary();});
+  host.querySelectorAll('[data-pay-ref]').forEach(el=>el.oninput=()=>{paymentLines[Number(el.dataset.payRef)].reference=el.value;});
+  host.querySelectorAll('[data-pay-remove]').forEach(el=>el.onclick=()=>{paymentLines.splice(Number(el.dataset.payRemove),1);renderPaymentLines();updatePaymentSummary();});
+  $('addPaymentLineBtn').disabled=paymentLines.length>=5;
+ }
+ function updatePaymentSummary(){
+  const total=paymentGrandTotal(),paid=paymentLines.reduce((s,p)=>s+Number(p.amount||0),0),remaining=total-paid;
+  $('paymentTotal').textContent=money(paid);$('paymentRemaining').textContent=money(remaining);
+  $('paymentRemaining').style.color=Math.abs(remaining)<0.005?'var(--success,#16834a)':remaining<0?'var(--danger,#c0392b)':'var(--text-muted,#64748b)';
+ }
+ $('addPaymentLineBtn').onclick=()=>{if(paymentLines.length>=5)return;paymentLines.push({method:'gcash',amount:0,cash_received:0,reference:''});renderPaymentLines();updatePaymentSummary();};
+ function resetPaymentLines(){paymentLines=[{method:'cash',amount:0,cash_received:0,reference:''}];renderPaymentLines();updatePaymentSummary();}
+ renderPaymentLines();
+ const originalRenderCart=renderCart;
+ renderCart=function(){originalRenderCart();const total=paymentGrandTotal();if(paymentLines.length===1){const p=paymentLines[0],old=Number(p.amount||0);p.amount=total;if(p.method==='cash'&&(Number(p.cash_received||0)===old||!p.cash_received))p.cash_received=total;}renderPaymentLines();updatePaymentSummary();};
+ $('submitOrderBtn').onclick=async()=>{try{
+  if(!currentUser||!selectedBusinessId)throw new Error('Sign in and select a business first.');
+  if(!activeShift||activeShift.status!=='open')throw new Error('Open your cash register shift before recording a sale.');
+  if(!cart.length)throw new Error('Add at least one in-stock product.');
+  const total=paymentGrandTotal(),paid=paymentLines.reduce((s,p)=>s+Number(p.amount||0),0);
+  if(paymentLines.some(p=>!Number.isFinite(Number(p.amount))||Number(p.amount)<=0))throw new Error('Enter an amount greater than zero for every payment method.');
+  if(Math.abs(paid-total)>0.005)throw new Error('Payment total must equal the order total.');
+  if(paymentLines.some(p=>p.method==='cash'&&Number(p.cash_received||0)<Number(p.amount||0)))throw new Error('Cash received must be equal to or greater than the cash amount applied.');
+  const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
+  const payments=paymentLines.map(p=>({method:p.method,amount:Number(p.amount).toFixed(2),cash_received:p.method==='cash'?Number(p.cash_received).toFixed(2):'0',reference:p.reference||null}));
+  $('submitOrderBtn').disabled=true;
+  const orderId=await rpc('create_sukidesk_paid_order',{_business_id:selectedBusinessId,_items:items,_payments:payments,_shift_id:activeShift.id,_idempotency_key:uuid()});
+  cart=[];resetPaymentLines();renderCart();await loadInventory();await loadShift();
+  status('posStatus','Sale completed and payment recorded. Order ID: '+orderId+'.','ok');await loadOrders();
+ }catch(e){status('posStatus','Could not complete paid sale: '+e.message,'err');}finally{$('submitOrderBtn').disabled=!activeShift||activeShift.status!=='open';}};
  $('requestOverrideBtn').onclick=async()=>{try{if(!currentUser||!selectedBusinessId)throw new Error('Sign in and select a business first.');if(!activeShift||activeShift.status!=='open')throw new Error('Open your cash register shift before submitting an approval sale.');const p=products.find(x=>x.id===$('posProduct').value),q=Number($('posQty').value),reason=$('posOverrideReason').value.trim();if(!p||!p.is_active)throw new Error('Select an active product.');if(!Number.isSafeInteger(q)||q<1)throw new Error('Enter a whole-number quantity greater than zero.');if(p.stock_qty>=q)throw new Error('This quantity is available. Add it to a normal order instead.');if(!reason)throw new Error('A reason is required for a stock approval request.');const orderId=await rpc('request_sukidesk_stock_override_order',{_business_id:selectedBusinessId,_items:[{product_id:p.id,quantity:q}],_override_reason:reason,_idempotency_key:uuid()});$('posOverrideReason').value='';await loadInventory();await loadShift();status('overrideRequestStatus','Approval request submitted. Order ID: '+orderId+'. The order is pending until another active manager or owner reviews it.','ok');await loadOrders();if(isManager())await loadApprovals();}catch(e){status('overrideRequestStatus','Could not submit approval request: '+e.message,'err');}};
  $('refreshOrdersBtn').onclick=loadOrders;
  async function loadOrders(){try{if(!selectedBusinessId)throw new Error('Select a business first.');const {data,error}=await supabaseClient.from('orders').select('id,business_id,cashier_id,status,total_amount,created_at,order_items(id,product_id,quantity,unit_price,line_total)').eq('business_id',selectedBusinessId).order('created_at',{ascending:false}).limit(100);if(error)throw error;const users=[...new Set((data||[]).map(o=>o.cashier_id).filter(Boolean))];let labels={};if(users.length){const {data:members,error:me}=await supabaseClient.from('business_members').select('user_id,role').eq('business_id',selectedBusinessId).in('user_id',users);if(!me)for(const m of (members||[]))labels[m.user_id]=m.role;}
