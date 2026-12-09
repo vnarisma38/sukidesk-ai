@@ -748,6 +748,16 @@ body[data-theme="dark"] #appShell .quick-action-grid b{font-size:10px;font-weigh
 .product-table-thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid #d8e1ec}
 body[data-theme="dark"] .product-photo-preview{border-color:#344966;color:#a9bad0;background:#101c2d}
 body[data-theme="dark"] .product-table-thumb{border-color:#344966}
+
+/* Reports: give cash-shift reconciliation enough room and keep its columns aligned. */
+#reportsPanel .reports-grid > .dash-card:last-child{grid-column:1/-1;min-width:0}
+#reportsPanel #reportShiftRows{font-variant-numeric:tabular-nums}
+#reportsPanel .reports-grid > .dash-card:last-child .tablewrap{width:100%;overflow-x:auto}
+#reportsPanel .reports-grid > .dash-card:last-child table{width:100%;min-width:760px;table-layout:auto}
+#reportsPanel .reports-grid > .dash-card:last-child th,
+#reportsPanel .reports-grid > .dash-card:last-child td{padding:11px 14px;white-space:nowrap;vertical-align:middle}
+@media(max-width:600px){#reportsPanel .reports-grid > .dash-card:last-child{grid-column:auto}}
+
 </style>
 <style>
 /* v0.24 — final compact login card sizing (wins over earlier theme rules) */
