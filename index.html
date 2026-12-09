@@ -14,6 +14,7 @@ main{max-width:1180px;margin:22px auto;padding:0 18px 44px}
  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px rgba(15,45,90,.055)}
 h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0 0 10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pos-product-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.9fr);gap:14px;align-items:stretch;margin:8px 0 4px}.pos-product-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}.pos-product-preview{min-width:0;display:grid;grid-template-columns:minmax(100px,42%) 1fr;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:150px}.pos-product-preview>img,.pos-product-preview-placeholder{width:100%;height:126px;border-radius:9px;object-fit:cover;background:linear-gradient(145deg,#eaf2ff,#dce8f8)}.pos-product-preview-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#55749d;text-align:center;padding:8px}.pos-product-preview-placeholder span{font-size:38px;line-height:1}.pos-product-preview-placeholder small{font-size:11px}.pos-product-preview-details{min-width:0;display:flex;flex-direction:column;gap:5px}.pos-product-preview-details strong{font-size:15px;overflow-wrap:anywhere}.pos-product-preview-details span{font-weight:700;color:var(--ink)}.pos-product-preview-details small{color:var(--muted)}
 label{display:block;font-weight:600;font-size:13px;margin:0 0 5px}
 input,select,textarea{width:100%;padding:10px 11px;border:1px solid #D5DFEC;border-radius:8px;font:inherit;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}input:focus,select:focus,textarea:focus{outline:none;border-color:#0D6EFD;box-shadow:0 0 0 3px rgba(13,110,253,.12)}
 textarea{min-height:76px;resize:vertical}
@@ -37,7 +38,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .cartline{display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:end;margin:8px 0}
 @media(max-width:700px){.cartline{grid-template-columns:1fr 90px auto}}
 .note{border-left:3px solid #d69b2c;padding:9px 12px;background:#fff9eb;color:#624713;font-size:13px;margin-top:10px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:16px}main{margin-top:14px}}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.pos-product-layout{grid-template-columns:1fr}.pos-product-fields{grid-template-columns:1fr}.pos-product-preview{grid-template-columns:110px 1fr;min-height:128px}.pos-product-preview>img,.pos-product-preview-placeholder{height:104px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:16px}main{margin-top:14px}}
 
 /* SukiDesk AI v0.15 — split-screen branded login */
 .login-screen{
@@ -1002,9 +1003,16 @@ body[data-theme="dark"] .product-table-thumb{border-color:#344966}
 </div>
 <div id="posSection" class="op-section active">
  <h3>Record a customer order</h3>
- <div class="grid">
-  <div><label>Product</label><select id="posProduct"></select></div>
-  <div><label>Quantity</label><input id="posQty" type="number" min="1" step="1" value="1"></div>
+ <div class="pos-product-layout">
+  <div class="pos-product-fields">
+   <div><label>Product</label><select id="posProduct"></select></div>
+   <div><label>Quantity</label><input id="posQty" type="number" min="1" step="1" value="1"></div>
+  </div>
+  <aside class="pos-product-preview" id="posProductPreview" aria-live="polite">
+   <div class="pos-product-preview-placeholder" id="posProductPreviewPlaceholder"><span aria-hidden="true">▧</span><small>Select a product to preview its photo</small></div>
+   <img id="posProductPreviewImage" class="hidden" alt="Selected product photo">
+   <div class="pos-product-preview-details"><strong id="posPreviewName">No product selected</strong><span id="posPreviewPrice">Choose a product to see its price</span><small id="posPreviewStock"></small></div>
+  </aside>
  </div>
  <div class="actions"><button id="addCartBtn">Add to order</button></div>
  <div class="tablewrap"><table><thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Line total</th><th></th></tr></thead><tbody id="cartRows"></tbody></table></div>
@@ -1332,7 +1340,7 @@ async function refreshDashboard(){const active=products.filter(p=>p.is_active),l
  function switchOpTab(id){document.querySelectorAll('.op-section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.op-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.opTab===id));if(id==='ordersSection')loadOrders();if(id==='approvalsSection')loadApprovals();if(id==='returnsSection')loadReturnItems();}
  document.querySelectorAll('[data-header-tab]').forEach(b=>b.addEventListener('click',()=>{const target=b.dataset.headerTab;if(target==='inventoryPanel'){$('inventoryPanel').scrollIntoView({behavior:'smooth',block:'start'});return;}if(target==='staffPanel'){if(selectedRole!=='owner'){$('authStatus').textContent='Only the active owner can manage staff.';return;}if(!selectedBusinessId){$('authStatus').textContent='Load a business first.';return;}$('staffPanel').classList.remove('hidden');loadStaff();$('staffPanel').scrollIntoView({behavior:'smooth',block:'start'});return;}if($('operationsPanel').classList.contains('hidden')){ $('authStatus').textContent='Sign in and load a business first to open '+b.textContent+'.'; $('authPanel').scrollIntoView({behavior:'smooth',block:'center'}); return;}switchOpTab(target);$('operationsPanel').scrollIntoView({behavior:'smooth',block:'start'});}));
  document.querySelectorAll('.op-tabs button').forEach(b=>b.onclick=()=>switchOpTab(b.dataset.opTab));
- function refreshPosProducts(){const active=products.filter(p=>p.is_active);$('posProduct').innerHTML=active.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${money(p.selling_price)} · Stock ${p.stock_qty}</option>`).join('')||'<option value="">No active products</option>';}
+ function renderPosProductPreview(){const p=products.find(x=>x.id===$('posProduct').value);const img=$('posProductPreviewImage'),placeholder=$('posProductPreviewPlaceholder');if(!p){img.classList.add('hidden');placeholder.classList.remove('hidden');$('posPreviewName').textContent='No product selected';$('posPreviewPrice').textContent='Choose a product to see its price';$('posPreviewStock').textContent='';return;}$('posPreviewName').textContent=p.name;$('posPreviewPrice').textContent=money(p.selling_price)+' · '+(p.unit||'piece');$('posPreviewStock').textContent='Available stock: '+p.stock_qty+(p.stock_qty<=0?' · Out of stock':p.stock_qty<=p.minimum_stock?' · Low stock':'');if(p.image_path){const url=supabaseClient.storage.from('product-photos').getPublicUrl(p.image_path).data.publicUrl;img.src=url;img.alt=p.name+' product photo';img.classList.remove('hidden');placeholder.classList.add('hidden');}else{img.removeAttribute('src');img.classList.add('hidden');placeholder.classList.remove('hidden');placeholder.querySelector('small').textContent='No photo uploaded for this product yet';}}function refreshPosProducts(){$('posProduct').onchange=renderPosProductPreview;const active=products.filter(p=>p.is_active);$('posProduct').innerHTML=active.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${money(p.selling_price)} · Stock ${p.stock_qty}</option>`).join('')||'<option value="">No active products</option>';renderPosProductPreview();}
  function renderCart(){const rows=$('cartRows');rows.innerHTML=cart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.quantity}</td><td>${money(x.price)}</td><td>${money(x.price*x.quantity)}</td><td><button class="danger" data-cart-remove="${i}">Remove</button></td></tr>`).join('')||'<tr><td colspan="5">No items added yet.</td></tr>';rows.querySelectorAll('[data-cart-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.cartRemove),1);renderCart();});$('cartTotal').textContent=money(cart.reduce((a,x)=>a+x.price*x.quantity,0));}
  $('addCartBtn').onclick=()=>{try{const p=products.find(x=>x.id===$('posProduct').value),q=Number($('posQty').value);if(!p||!p.is_active)throw new Error('Select an active product.');if(!Number.isSafeInteger(q)||q<1)throw new Error('Enter a whole-number quantity greater than zero.');const found=cart.find(x=>x.product_id===p.id),already=found?found.quantity:0,available=p.stock_qty-already;if(available<q)throw new Error('Not enough stock for a normal sale. Available after current cart: '+Math.max(available,0)+'. Use the separate stock approval request below.');if(found)found.quantity+=q;else cart.push({product_id:p.id,name:p.name,price:Number(p.selling_price),quantity:q});renderCart();status('posStatus','Item added to the normal order.');}catch(e){status('posStatus',e.message,'err');}};
  $('clearCartBtn').onclick=()=>{cart=[];renderCart();status('posStatus','Order cleared.');};
