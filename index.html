@@ -896,18 +896,65 @@ body[data-theme="dark"] #reportsPanel .report-track{background:#2b3b53}
 @media(max-width:850px){.reports-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.reports-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.reports-filter-actions{grid-column:1/-1}}
 @media(max-width:600px){.reports-grid{grid-template-columns:1fr}.reports-heading{align-items:flex-start;flex-direction:column}.reports-filters{grid-template-columns:1fr}.reports-filter-actions{grid-column:auto}.reports-kpis{gap:8px}}
 
+
+/* v0.22 — clean split-screen sign-in, using the official SukiDesk logo */
+#loginPage.login-screen{
+ min-height:100vh;min-height:100svh;grid-template-columns:minmax(0,1.08fr) minmax(380px,.92fr);
+ gap:clamp(28px,5vw,76px);align-items:center;justify-content:center;
+ padding:clamp(28px,5vw,72px);background:linear-gradient(120deg,#eaf5ff 0%,#d8edff 100%)!important;
+}
+#loginPage .login-brand-panel{
+ display:flex;align-items:center;justify-content:center;min-height:0;width:100%;
+ padding:clamp(34px,5vw,72px);border:0!important;border-radius:28px;
+ background:linear-gradient(145deg,#092c70 0%,#0754a8 58%,#087bce 100%)!important;
+ box-shadow:0 24px 60px rgba(9,39,93,.18);overflow:hidden;
+}
+#loginPage .login-brand-copy{width:min(100%,620px);color:#fff}
+#loginPage .login-brand-logo{display:block;width:min(100%,390px);height:auto;object-fit:contain;margin:0 0 18px;padding:10px 14px;background:#fff;border-radius:12px}
+#loginPage .login-brand-copy p{margin:0 0 34px;color:#d8edff;font-size:17px;font-weight:600;letter-spacing:.02em}
+#loginPage .login-brand-copy h2{margin:0;color:#fff;font-size:clamp(32px,4vw,54px);line-height:1.12;letter-spacing:-.035em}
+#loginPage .login-brand-accent{display:block;width:170px;height:7px;margin-top:30px;border-radius:20px;background:linear-gradient(90deg,#10c8ff,#68d83b)}
+#loginPage .login-card{
+ justify-self:center;width:min(100%,500px);padding:clamp(30px,4vw,48px);
+ border:1px solid #e3eaf3;background:#fff;border-radius:24px;
+ box-shadow:0 20px 55px rgba(16,43,91,.12);
+}
+#loginPage .login-form-logo{display:block;width:min(100%,240px);height:70px;object-fit:contain;margin:0 auto 24px}
+#loginPage .login-card h1{text-align:center;color:#102b5b;font-size:clamp(27px,3vw,34px);margin:0 0 28px;letter-spacing:-.025em}
+#loginPage .login-card .login-fields{gap:18px}
+#loginPage .login-card .login-fields label{font-size:14px;color:#203b62;margin-bottom:7px}
+#loginPage .login-card input{height:54px;border:1px solid #d6deea;border-radius:12px;background:#fbfcfe;font-size:15px}
+#loginPage .login-card .login-submit{width:100%;height:54px;margin-top:24px;border:0;border-radius:12px;background:linear-gradient(100deg,#1479ed,#0752b5);box-shadow:0 8px 18px rgba(7,82,181,.18);font-size:16px}
+#loginPage .login-card .login-submit:hover{filter:brightness(1.06)}
+#loginPage .login-card .login-options{display:none!important}
+#loginPage .login-card .status{margin-top:14px}
+@media(max-width:900px){
+ #loginPage.login-screen{grid-template-columns:1fr;gap:20px;padding:24px 18px}
+ #loginPage .login-brand-panel{order:2;width:min(100%,560px);justify-self:center;padding:28px}
+ #loginPage .login-brand-logo{width:min(100%,260px)}
+ #loginPage .login-brand-copy h2{font-size:clamp(28px,6vw,40px)}
+ #loginPage .login-card{order:1;width:min(100%,500px)}
+}
+@media(max-width:520px){
+ #loginPage.login-screen{padding:16px 12px;gap:14px}
+ #loginPage .login-card{padding:24px 20px;border-radius:18px}
+ #loginPage .login-form-logo{height:56px;margin-bottom:18px}
+ #loginPage .login-card h1{font-size:27px;margin-bottom:22px}
+ #loginPage .login-brand-panel{padding:22px;border-radius:18px}
+ #loginPage .login-brand-copy h2{font-size:28px}
+}
+
 </style>
 </head>
 <body>
 <section id="loginPage" class="login-screen">
  <div class="login-card">
-  <h1>Welcome back</h1>
-  <p class="login-tagline">Sign in to access your workspace</p>
+  <img class="login-form-logo" src="./sukidesk-dashboard-logo.png" alt="SukiDesk Smart Business System">
+  <h1>Sign In to Your Account</h1>
   <div id="loginArea" class="login-fields">
    <div><label for="email">Email Address</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com" required></div>
    <div><label for="password">Password</label><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="toggle-password" id="togglePasswordBtn" type="button" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
   </div>
-  <div class="login-options"><label class="remember-option" for="rememberMe"><input id="rememberMe" type="checkbox"> Remember me</label><button id="forgotPasswordBtn" type="button">Forgot password?</button></div>
   <button class="login-submit" id="signInBtn" type="button">Sign In</button>
   <div id="loginStatus" class="status" aria-live="polite"></div>
   <section id="passwordRecoveryArea" class="hidden" aria-live="polite">
