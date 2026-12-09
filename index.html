@@ -852,6 +852,72 @@ body[data-theme="dark"] .approval-notice{background:#ef4444;color:#fff!important
  #loginPage .login-tagline{margin-bottom:17px!important}
 }
 
+
+/* v0.23 — match the supplied centered two-panel login mockup */
+#loginPage.login-screen{
+ position:relative!important;display:grid!important;place-items:center!important;
+ width:100%!important;min-height:100vh!important;min-height:100svh!important;
+ padding:32px!important;margin:0!important;overflow:hidden!important;background:#fff!important;
+}
+#loginPage .login-brand-panel{
+ position:relative!important;inset:auto!important;grid-area:1/1!important;
+ display:block!important;width:min(52vw,980px)!important;height:auto!important;
+ aspect-ratio:944/577!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:18px!important;
+ box-shadow:0 12px 32px rgba(25,35,50,.22)!important;background:#fff!important;overflow:hidden!important;
+}
+#loginPage .login-brand-photo{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:center!important;border-radius:inherit!important;
+}
+#loginPage .login-card{
+ position:absolute!important;z-index:3;left:calc(50% + min(52vw,980px)*.13)!important;
+ top:50%!important;transform:translateY(-50%)!important;
+ width:min(17.7vw,330px)!important;max-width:330px!important;min-width:0!important;
+ margin:0!important;padding:clamp(14px,1.7vw,28px)!important;
+ border:0!important;border-radius:0 16px 16px 0!important;
+ background:rgba(255,255,255,.98)!important;box-shadow:none!important;text-align:left!important;
+}
+#loginPage .login-card-logo{display:block!important;width:min(150px,76%)!important;height:42px!important;object-fit:contain!important;margin:0 auto 8px!important}
+#loginPage .login-card h1{font-size:clamp(15px,1.5vw,25px)!important;line-height:1.15!important;text-align:center!important;color:#102b5b!important;margin:0 0 4px!important;letter-spacing:-.3px!important}
+#loginPage .login-tagline{text-align:center!important;font-size:clamp(8px,.7vw,11px)!important;margin:0 0 12px!important;color:#64748b!important}
+#loginPage .login-card .login-fields{display:grid!important;gap:8px!important}
+#loginPage .login-card .login-fields label{font-size:clamp(8px,.65vw,11px)!important;margin:0 0 3px!important;color:#203858!important}
+#loginPage .login-card input{height:clamp(27px,2.5vw,38px)!important;padding:6px 9px!important;border:1px solid #d7e0eb!important;border-radius:7px!important;background:#fff!important;font-size:clamp(9px,.75vw,12px)!important}
+#loginPage .login-card .password-wrap input{padding-right:34px!important}
+#loginPage .login-card .login-options{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:4px!important;flex-wrap:wrap!important;margin-top:7px!important;font-size:clamp(7px,.6vw,10px)!important}
+#loginPage .login-card .remember-option{font-size:inherit!important}
+#loginPage .login-card .remember-option input{width:11px!important;height:11px!important}
+#loginPage .login-card #forgotPasswordBtn{font-size:inherit!important}
+#loginPage .login-card .login-submit{width:58%!important;display:block!important;height:clamp(27px,2.5vw,38px)!important;margin:12px auto 0!important;border-radius:7px!important;background:linear-gradient(110deg,#1678e8,#0755b5)!important;font-size:clamp(9px,.7vw,12px)!important}
+#loginPage .login-card .status{margin-top:7px!important;font-size:10px!important}
+@media(max-width:700px){
+ #loginPage.login-screen{padding:18px 12px!important;align-content:center!important;gap:0!important}
+ #loginPage .login-brand-panel{width:min(94vw,560px)!important;aspect-ratio:944/577!important;border-radius:13px!important}
+ #loginPage .login-brand-photo{object-fit:cover!important}
+ #loginPage .login-card{
+  left:calc(50% + min(94vw,560px)*.13)!important;width:min(32vw,190px)!important;
+  padding:10px!important;border-radius:0 12px 12px 0!important;
+ }
+ #loginPage .login-card-logo{height:30px!important;margin-bottom:5px!important}
+ #loginPage .login-card h1{font-size:clamp(10px,2.4vw,16px)!important}
+ #loginPage .login-tagline{font-size:7px!important;margin-bottom:6px!important}
+ #loginPage .login-card .login-fields{gap:5px!important}
+ #loginPage .login-card .login-fields label{font-size:7px!important}
+ #loginPage .login-card input{height:23px!important;font-size:8px!important;padding:4px 6px!important}
+ #loginPage .login-card .login-options{font-size:6px!important;margin-top:4px!important}
+ #loginPage .login-card .login-submit{height:23px!important;margin-top:7px!important;font-size:8px!important}
+}
+@media(max-width:420px){
+ #loginPage.login-screen{padding:10px 6px!important}
+ #loginPage .login-brand-panel{width:96vw!important}
+ #loginPage .login-card{left:calc(50% + 96vw*.13)!important;width:33vw!important;padding:7px!important}
+ #loginPage .login-card-logo{height:24px!important}
+ #loginPage .login-card h1{font-size:9px!important}
+ #loginPage .login-tagline{font-size:6px!important}
+}
+
 </style>
 <style>
 /* v0.24 — final compact login card sizing (wins over earlier theme rules) */
