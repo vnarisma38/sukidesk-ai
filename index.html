@@ -1420,7 +1420,29 @@ async function refreshDashboard(){const active=products.filter(p=>p.is_active),l
 </script>
 
 <style id="sukidesk-quick-actions-dark-fix">
-/* Ensure Quick Actions uses compact icon tiles in the dark workspace */
+/* Keep Quick Actions geometry consistent in BOTH light and dark themes */
+#appShell .quick-actions-card .quick-action-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+}
+#appShell .quick-actions-card .quick-action-grid button{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;min-width:0!important;min-height:68px!important;height:68px!important;padding:8px!important;
+  border:1px solid #c8d8ec!important;border-radius:10px!important;background:#edf4ff!important;
+  color:#12376f!important;box-shadow:none!important;
+}
+#appShell .quick-actions-card .quick-action-grid button:first-child{
+  background:linear-gradient(135deg,#1268D5,#0750B5)!important;border-color:#2879D9!important;color:#fff!important;
+}
+#appShell .quick-actions-card .quick-action-grid button svg.quick-action-icon{
+  display:block!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
+  max-width:22px!important;max-height:22px!important;flex:0 0 22px!important;color:#174f91!important;
+}
+#appShell .quick-actions-card .quick-action-grid button:first-child svg.quick-action-icon{color:#fff!important}
+#appShell .quick-actions-card .quick-action-grid button b{
+  display:block!important;font-size:10px!important;line-height:1.2!important;font-weight:650!important;color:inherit!important;
+}
+/* Dark-mode colors override the shared layout, not its sizing */
+
 body[data-theme="dark"] #appShell .quick-actions-card,
 body[data-theme="dark"] #appShell section.dash-card.quick-actions-card{
   background:#0B1322!important;color:#F1F5FC!important;border:1px solid #24334A!important;
