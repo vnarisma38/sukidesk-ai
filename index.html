@@ -1817,5 +1817,21 @@ async function refreshDashboard(){const active=products.filter(p=>p.is_active),l
   #loginPage .login-card{border-left:0!important;border-top:1px solid #edf0f5!important;padding:24px 22px!important}
 }
 
+
+/* v0.30 — match the reference's wider artwork and narrower sign-in panel */
+#loginPage .login-composition{
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;
+}
+#loginPage .login-brand-panel{
+  aspect-ratio:590/567!important;
+}
+#loginPage .login-card{
+  padding:26px 22px!important;
+}
+@media(max-width:620px){
+  #loginPage .login-composition{grid-template-columns:minmax(0,1fr)!important}
+  #loginPage .login-brand-panel{aspect-ratio:590/360!important}
+}
+
 </style>
 </body>
