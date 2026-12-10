@@ -1885,5 +1885,20 @@ async function refreshDashboard(){const active=products.filter(p=>p.is_active),l
   #managementPanel .tabs button{flex:1 1 100%!important}
 }
 
+
+/* v0.34 — create a clear visual gap between inventory tabs and active form title */
+#managementPanel .tabs{
+  margin-bottom:30px!important;
+  padding-bottom:6px!important;
+}
+#managementPanel .section.active{
+  margin-top:14px!important;
+}
+#managementPanel .section.active > h3{
+  margin-top:0!important;
+  margin-bottom:16px!important;
+  padding-top:0!important;
+}
+
 </style>
 </body>
