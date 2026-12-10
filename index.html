@@ -1833,5 +1833,14 @@ async function refreshDashboard(){const active=products.filter(p=>p.is_active),l
   #loginPage .login-brand-panel{aspect-ratio:590/360!important}
 }
 
+
+/* v0.31 — enlarge the centered login composition to match the reference scale */
+#loginPage .login-composition{
+  width:min(980px,calc(100vw - 64px))!important;
+}
+@media(max-width:620px){
+  #loginPage .login-composition{width:min(460px,100%)!important}
+}
+
 </style>
 </body>
