@@ -1853,5 +1853,37 @@ async function refreshDashboard(){const active=products.filter(p=>p.is_active),l
   border-radius:10px!important;
 }
 
+
+/* v0.33 — keep inventory-management notice, tabs, and form heading clearly separated */
+#managementPanel #roleNotice{
+  display:block!important;position:relative!important;clear:both!important;
+  margin:10px 0 12px!important;line-height:1.5!important;
+}
+#managementPanel .tabs{
+  position:relative!important;display:flex!important;align-items:center!important;
+  justify-content:flex-start!important;flex-wrap:wrap!important;
+  gap:8px!important;width:100%!important;max-width:100%!important;
+  margin:0 0 22px!important;padding:0!important;clear:both!important;
+}
+#managementPanel .tabs button{
+  position:static!important;flex:0 1 auto!important;min-width:0!important;
+  min-height:42px!important;padding:10px 15px!important;
+  white-space:normal!important;line-height:1.25!important;
+}
+#managementPanel .section.active{
+  display:block!important;position:relative!important;clear:both!important;
+  width:100%!important;margin:0!important;padding:0!important;
+}
+#managementPanel .section.active > h3{
+  display:block!important;position:static!important;
+  margin:0 0 14px!important;padding:0!important;line-height:1.35!important;
+}
+@media(max-width:900px){
+  #managementPanel .tabs button{flex:1 1 145px!important}
+}
+@media(max-width:560px){
+  #managementPanel .tabs button{flex:1 1 100%!important}
+}
+
 </style>
 </body>
