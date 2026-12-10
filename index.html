@@ -1842,5 +1842,16 @@ async function refreshDashboard(){const active=products.filter(p=>p.is_active),l
   #loginPage .login-composition{width:min(460px,100%)!important}
 }
 
+
+/* v0.32 — trim the dark baked-in frame from the cashier artwork */
+#loginPage .login-brand-panel{
+  background:#fff!important;overflow:hidden!important;
+}
+#loginPage .login-brand-photo{
+  width:calc(100% - 16px)!important;height:calc(100% - 16px)!important;
+  object-fit:cover!important;object-position:center!important;
+  border-radius:10px!important;
+}
+
 </style>
 </body>
